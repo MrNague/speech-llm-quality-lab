@@ -34,6 +34,18 @@
         "asr"
       ]
     },
+    "retrieval_method": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "bm25",
+        "dense",
+        "hybrid",
+        null
+      ]
+    },
     "status": {
       "type": "string",
       "minLength": 1,

@@ -64,11 +64,18 @@
       ]
     },
     "parsed_output": {
-      "type": [
-        "object",
-        "null"
-      ]
+  "type": ["object", "null"],
+  "required": ["text"],
+  "properties": {
+    "text": {"type": "string"},
+    "cited_passage_ids": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
     },
+    "action": {"type": "string", "enum": ["answer", "clarify", "abstain"]}
+  },
+  "additionalProperties": false
+},
     "elapsed_s": {
       "type": "number",
       "minimum": 0

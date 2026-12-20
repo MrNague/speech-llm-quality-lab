@@ -15,7 +15,7 @@ def test_empty_hypothesis_and_insertions():
     assert corpus_metrics([('un','un deux trois')])['wer']==2
     assert corpus_metrics([])['wer'] is None
 
-@pytest.mark.parametrize('ref',['','   ','---'])
+@pytest.mark.parametrize('ref',['', '', '  ', '---'])
 def test_empty_reference_rejected(ref):
     with pytest.raises(ValueError):corpus_metrics([(ref,'bonjour')])
 
@@ -177,3 +177,16 @@ def test_fr_v2_normalization_rules(text, expected):
 def test_metrics_record_normalization_version():
     result = corpus_metrics([("bonjour", "bonjour")])
     assert result["normalization_version"] == "fr-v2"
+
+
+@pytest.mark.parametrize("mode", ["raw", "normalized"])
+@pytest.mark.parametrize("reference", [None, "", "   "])
+def test_missing_or_empty_reference_rejected(mode, reference):
+    with pytest.raises(ValueError):
+        corpus_metrics([(reference, "bonjour")], mode=mode)
+
+
+@pytest.mark.parametrize("mode", ["raw", "normalized"])
+def test_missing_reference_message_is_consistent(mode):
+    with pytest.raises(ValueError, match="must be a string"):
+        corpus_metrics([(None, "bonjour")], mode=mode)

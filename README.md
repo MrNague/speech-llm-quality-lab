@@ -1,82 +1,62 @@
 # Speech & LLM Quality Lab
 
-How much does a RAG answer degrade when the question is spoken and transcribed instead of typed?
+**When a question is spoken instead of typed, how much worse does an AI answer get?**
 
-We compare three retrieval methods on the same French questions, once with the exact text and once with the speech recognition transcript.
+Speech recognition can turn *"six mois"* into *"dix mois"*. One wrong word, and the AI gives the wrong answer. This project measures that damage and looks for the search method that resists it best.
 
-**Status:** under development. ASR tooling exists; the RAG part is planned and has no results yet.
+![Overview page with sample data](docs/design/screens/Overview-Desktop-light.png)
 
-![Overview page with fictional sample data](docs/design/screens/Overview-Desktop-light.png)
+*Interface design with fictional data.*
 
-*Interface design. All values shown are fictional.*
-
-## The experiment
+## How it works
 
 ```mermaid
 flowchart LR
-  Q[French question] --> T[Exact text]
-  Q --> A[Recording] --> W[Whisper transcript]
-  T --> R[BM25 / dense / hybrid]
-  W --> R
-  D[Public French guides] --> R
-  R --> G[Answer with cited passages]
-  G --> E[Evaluation]
+  A[Typed question] --> C[Search in French public guides]
+  B[Spoken question] --> W[Whisper transcript] --> C
+  C --> D[AI answer with sources] --> E[Compare the results]
 ```
 
-| Stage | Measures |
+1. Ask the same French question twice: typed and spoken.
+2. Search the documents with three methods: BM25, dense and hybrid.
+3. Compare the passages found and the answers given.
+
+## Status
+
+| Part | State |
 |---|---|
-| Speech recognition | WER, CER, error severity |
-| Retrieval | Recall@k, MRR |
-| Answer | Correctness, groundedness, appropriate behavior, instruction following |
+| Audio validation, Whisper pilot, WER/CER | Working |
+| Interface design | Ready |
+| Document search, AI answers, connected interface | Planned |
 
-## What works today
+There are no RAG results yet.
 
-- Python package and command-line interface
-- JSON schemas and audio manifest validation
-- Local faster-whisper pilot runner
-- Raw and normalized WER/CER
-- Recording and reference review scripts
-- Automated tests
+## Quick start
 
-**Not built yet:** document ingestion, retrieval, answer generation, results API and the connected interface. `app.py` is a placeholder.
-
-## Setup
-
-Python 3.11, from the repository root, in Windows PowerShell:
+Windows PowerShell, Python 3.11:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.lock
 .\.venv\Scripts\python.exe -m pip install --no-build-isolation --no-deps -e .
 .\.venv\Scripts\python.exe scripts/make_fixtures.py
-.\.venv\Scripts\python.exe -m pytest -q -rs
-.\.venv\Scripts\python.exe -m quality_lab validate --config configs/dev.json
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Real transcription also needs the optional ASR dependencies and local model weights: see the [AP2 setup guide](docs/guides/AP2_START.md).
+To transcribe real audio, follow the [ASR setup guide](docs/guides/AP2_START.md).
 
-## Repository
+## Learn more
 
-```text
-src/quality_lab/   Python package
-tests/             Automated tests
-scripts/           Fixtures, recording and hardware tools
-configs/           Development and pilot configurations
-data/              Corpus, labels and sample LLM cases
-docs/              Design, guides, specifications and evidence
-```
+- [Documentation](docs/README.md)
+- [Interface design](docs/design/README.md)
+- [Open tasks](https://github.com/MrNague/speech-llm-quality-lab/issues)
 
-Full index: [docs/README.md](docs/README.md).
+## Privacy
 
-## Data rules
-
-- Never commit personal recordings, transcripts, model weights, keys or diagnostic packages.
-- `data/local/`, `runs/` and `models/` stay on your computer.
-- Access to a recording does not give permission to publish it or train on it.
-- Synthetic fixtures test the software. They are not evidence of model quality.
+Never commit personal recordings, transcripts, model weights or API keys.
 
 ## Team
 
-Pascal Nague, Michel-Ange and Akepson. The project was initiated by Pascal Cabrel Nague.
+Pascal Nague, Michel-Ange and Akepson. Project started by Pascal Cabrel Nague.
 
-Software licensing is not settled yet. Models, datasets and recordings keep their own licenses.
+No software license has been chosen yet. Models, datasets and recordings keep their own licenses.

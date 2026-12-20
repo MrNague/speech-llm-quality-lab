@@ -11,6 +11,10 @@
     "source_kind"
   ],
   "properties": {
+    "language": {
+      "type": "string", 
+      "enum": ["fr"]
+    },
     "schema_version": {
       "const": "1.0"
     },

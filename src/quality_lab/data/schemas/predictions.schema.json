@@ -85,6 +85,19 @@
         "type": "string"
       }
     },
+    "retrieved_passages": {
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["passage_id", "rank", "score"],
+    "properties": {
+      "passage_id": {"type": "string", "minLength": 1},
+      "rank": {"type": "integer", "minimum": 1},
+      "score": {"type": "number"}
+    },
+    "additionalProperties": false
+  }
+},
     "rss_bytes": {
       "type": [
         "integer",

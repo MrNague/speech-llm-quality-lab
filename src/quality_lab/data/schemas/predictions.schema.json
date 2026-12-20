@@ -27,7 +27,12 @@
     },
     "branch": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "enum": [
+        "exact_text",
+        "asr_transcript",
+        "asr"
+      ]
     },
     "status": {
       "type": "string",

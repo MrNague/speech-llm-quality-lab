@@ -27,7 +27,24 @@
     },
     "branch": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "enum": [
+        "exact_text",
+        "asr_transcript",
+        "asr"
+      ]
+    },
+    "retrieval_method": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "bm25",
+        "dense",
+        "hybrid",
+        null
+      ]
     },
     "status": {
       "type": "string",
@@ -47,11 +64,18 @@
       ]
     },
     "parsed_output": {
-      "type": [
-        "object",
-        "null"
-      ]
+  "type": ["object", "null"],
+  "required": ["text"],
+  "properties": {
+    "text": {"type": "string"},
+    "cited_passage_ids": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
     },
+    "action": {"type": "string", "enum": ["answer", "clarify", "abstain"]}
+  },
+  "additionalProperties": false
+},
     "elapsed_s": {
       "type": "number",
       "minimum": 0
@@ -68,6 +92,28 @@
         "type": "string"
       }
     },
+    "retrieved_passages": {
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["passage_id", "rank", "score"],
+    "properties": {
+      "passage_id": {"type": "string", "minLength": 1},
+      "rank": {"type": "integer", "minimum": 1},
+      "score": {"type": "number"}
+    },
+    "additionalProperties": false
+  }
+},
+    "asr_source": {
+  "type": ["object", "null"],
+  "required": ["run_id", "case_id"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+},
     "rss_bytes": {
       "type": [
         "integer",

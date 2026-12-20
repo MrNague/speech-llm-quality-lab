@@ -11,6 +11,12 @@
     "source_kind"
   ],
   "properties": {
+    "section": {"type": "string", "minLength": 1},
+"source_url": {"type": "string", "minLength": 1},
+    "language": {
+      "type": "string", 
+      "enum": ["fr"]
+    },
     "schema_version": {
       "const": "1.0"
     },

@@ -1,0 +1,8 @@
+{"schema_version": "1.0", "run_id": "sample-rag-run", "branch": "exact_text", "retrieval_method": "bm25", "metric": "recall_at_5", "value": 0.8, "question_count": 30, "unavailable_reason": null}
+{"schema_version": "1.0", "run_id": "sample-rag-run", "branch": "asr_transcript", "retrieval_method": "bm25", "metric": "recall_at_5", "value": 0.58, "question_count": 30, "unavailable_reason": null}
+{"schema_version": "1.0", "run_id": "sample-rag-run", "branch": "exact_text", "retrieval_method": "dense", "metric": "recall_at_5", "value": 0.83, "question_count": 30, "unavailable_reason": null}
+{"schema_version": "1.0", "run_id": "sample-rag-run", "branch": "asr_transcript", "retrieval_method": "dense", "metric": "recall_at_5", "value": 0.73, "question_count": 30, "unavailable_reason": null}
+{"schema_version": "1.0", "run_id": "sample-rag-run", "branch": "exact_text", "retrieval_method": "hybrid", "metric": "recall_at_5", "value": 0.87, "question_count": 30, "unavailable_reason": null}
+{"schema_version": "1.0", "run_id": "sample-rag-run", "branch": "asr_transcript", "retrieval_method": "hybrid", "metric": "recall_at_5", "value": 0.8, "question_count": 30, "unavailable_reason": null}
+{"schema_version": "1.0", "run_id": "sample-asr-run", "branch": "asr", "retrieval_method": null, "metric": "wer_normalized", "value": 0.142, "question_count": 30, "unavailable_reason": null}
+{"schema_version": "1.0", "run_id": "sample-rag-run", "branch": "asr_transcript", "retrieval_method": "hybrid", "metric": "mrr", "value": null, "question_count": 30, "unavailable_reason": "Not calculated in this sample"}

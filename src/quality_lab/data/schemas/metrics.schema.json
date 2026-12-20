@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "run_id", "branch", "retrieval_method", "metric", "value", "question_count", "unavailable_reason"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "branch": {"type": "string", "enum": ["exact_text", "asr_transcript", "asr"]},
+    "retrieval_method": {"type": ["string", "null"], "enum": ["bm25", "dense", "hybrid", null]},
+    "metric": {
+      "type": "string",
+      "enum": [
+        "wer_raw", "wer_normalized", "cer_raw", "cer_normalized",
+        "recall_at_5", "mrr",
+        "correctness", "groundedness", "appropriate_behavior", "instruction_following"
+      ]
+    },
+    "value": {"type": ["number", "null"], "minimum": 0},
+    "question_count": {"type": "integer", "minimum": 0},
+    "unavailable_reason": {"type": ["string", "null"], "minLength": 1}
+  },
+  "if": {"properties": {"value": {"type": "null"}}},
+  "then": {"properties": {"unavailable_reason": {"type": "string"}}},
+  "else": {"properties": {"unavailable_reason": {"type": "null"}}},
+  "additionalProperties": false
+}

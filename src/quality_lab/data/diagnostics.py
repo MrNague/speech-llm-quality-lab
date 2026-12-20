@@ -2,12 +2,12 @@ import json
 import shutil
 import time
 from pathlib import Path
-from quality_lab.storage.paths import get_runs_dir, get_diagnostics_dir
+from quality_lab.storage.paths import get_diagnostics_dir, get_run_dir, validate_run_id
 
 
 def export_diagnostic(run_id: str, fields: list, include_audio: bool = False) -> Path:
     """Crée un package de diagnostic localement."""
-    run_path = get_runs_dir() / run_id
+    run_path = get_run_dir(run_id)
     if not run_path.exists():
         raise ValueError(f"Run {run_id} introuvable.")
 
@@ -33,7 +33,7 @@ def import_diagnostic(package_path: Path) -> dict:
         raise ValueError("Schéma du package invalide.")
 
     manifest = json.loads((package_path / "manifest.json").read_text())
-    run_id = manifest.get("run_id")
+    run_id = validate_run_id(manifest.get("run_id"))
 
     imported_dir = get_diagnostics_dir() / f"imported_{run_id}"
 

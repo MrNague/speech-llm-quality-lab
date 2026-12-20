@@ -1,7 +1,7 @@
 import shutil
 import time
 from pathlib import Path
-from quality_lab.storage.paths import get_runs_dir
+from quality_lab.storage.paths import get_run_dir, get_runs_dir
 
 
 def list_runs() -> dict:
@@ -17,7 +17,7 @@ def list_runs() -> dict:
 def delete_run(run_id: str) -> dict:
     """Supprime un run spécifique de manière sécurisée."""
     try:
-        target = get_runs_dir() / run_id
+        target = get_run_dir(run_id)
         if not target.exists():
             return {"success": False, "error": f"Le run '{run_id}' n'existe pas."}
 

@@ -15,8 +15,15 @@ def main():
     run = sub.add_parser('run')
     run.add_argument('--config', required=True, type=Path)
     run.add_argument('--limit', type=int)
+    search = sub.add_parser('search')
+    search.add_argument('question')
+    search.add_argument('--passages', type=Path, default=Path('knowledge/passages.jsonl'))
+    search.add_argument('--limit', type=int, default=5)
     args = parser.parse_args()
     try:
+        if args.command == 'search':
+            from .retrieval.search import run_search
+            return run_search(args.question, args.passages, args.limit)
         if args.command == 'run':
             from .runner.pilot import run_pilot
             return run_pilot(args.config, args.limit)

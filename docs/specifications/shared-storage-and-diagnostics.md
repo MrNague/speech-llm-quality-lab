@@ -1,10 +1,10 @@
 # M4/M5 Technical Specification — Local Web Beta
 
-Version: 2.0
+Version: 2.1
 Date: 2026-10-14
-Status: Proposed implementation baseline; peer review required in PR #28.
+Status: Implementation baseline from PR #28, scope updated for RAG evaluation in December 2026.
 Owner: Pascal Cabrel Nague. Reviewers: Akepson and Michel.
-Tracking: M4 #4 and M5 #5. Neither issue is completed by this document.
+Tracking: roadmap #8. The earlier M4 #4 and M5 #5 issues were replaced by its tasks.
 
 ## 1. Decision and scope
 
@@ -21,8 +21,12 @@ The beta remains single-user, local-first and local-only. Public deployment is
 a separate milestone. speechai.naguepc.de is a candidate address, not an existing
 deployment. Domain ownership does not provide compute, storage or authentication.
 
-No live LLM generation, RAG, model training, public accounts or automated sharing
-is added to beta scope. E2E and Regression pages remain unavailable in this beta.
+RAG evaluation is in scope: document retrieval (BM25, dense and hybrid) and
+answers generated from the retrieved passages, for exact text and transcribed
+questions. The choice of LLM, local or external, is decided in #35.
+
+Model training, public accounts and automated sharing remain out of scope. The
+Regression, Reports and Configuration pages and diagnostic sharing are paused.
 
 ## 2. Components, languages and boundaries
 
@@ -41,7 +45,7 @@ API dependency input/lock files. Do not silently upgrade existing ASR locks.
 Pin exact framework versions during implementation after compatibility checks.
 
 Planned source layout:
-- frontend/src/pages/: eight page components.
+- frontend/src/pages/: five page components.
 - frontend/src/components/: shared navigation, cards, forms and status widgets.
 - frontend/src/api/: typed HTTP client; no direct filesystem access.
 - frontend/src/styles/: design tokens and responsive CSS.
@@ -60,20 +64,20 @@ origin. Assets, fonts and icons must work without external CDN requests.
 
 ## 3. M5 design contract
 
-Visual references: docs/UI_&_Architecture/. Screen PNGs define visual hierarchy;
-architecture.png is a system reference, not a ninth page. Screenshots are design
-references, not measured data or proof of implemented functionality.
+Visual references: docs/design/. The images and the HTML prototype define visual
+hierarchy for five pages. They are design references, not measured data or proof
+of implemented functionality.
 
 | Page | Route | Beta content |
 | --- | --- | --- |
 | Overview | / | Real coverage/status summaries, recent saved runs, next actions |
 | Data Quality | /data-quality | Audio import/recording, validation, provenance, reference review |
 | ASR Analysis | /asr-analysis | Jobs, predictions, reference comparison, WER/CER, critical annotations |
-| LLM Review | /llm-review | Six illustrative cases, fictional sources, editable rubric and revisions |
-| E2E Comparison | /e2e-comparison | Explicitly unavailable; outside beta scope |
-| Regression | /regression | Explicitly unavailable; outside beta scope |
-| Reports | /reports | Saved results, reopen, export and voluntary diagnostic preview |
-| Configuration | /configuration | Model/configuration metadata, storage and resource settings |
+| LLM Review | /llm-review | Generated answers with cited passages, editable rubric and revisions; sample cases until results exist |
+| End-to-End | /e2e-comparison | Exact text and transcript side by side: retrieved passages and answers per method |
+| Regression | /regression | Paused; hidden from navigation |
+| Reports | /reports | Paused; hidden from navigation |
+| Configuration | /configuration | Paused; hidden from navigation |
 
 Use horizontal top navigation, English labels, consistent icons, colors,
 typography, spacing and panel hierarchy aligned with the approved images.
@@ -312,7 +316,7 @@ review; the local single-user workspace is not a multi-user production backend.
 ## 10. References
 
 - Existing requirements: M4 issue #4 and M5 issue #5.
-- Existing UI baseline: ../UI_&_Architecture/.
+- Current UI design: ../design/.
 - React documentation: https://react.dev/learn
 - FastAPI origins: https://fastapi.tiangolo.com/tutorial/cors/
 - FastAPI uploads: https://fastapi.tiangolo.com/tutorial/request-files/

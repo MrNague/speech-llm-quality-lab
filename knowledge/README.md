@@ -15,3 +15,13 @@ The texts were split into passages for this project. They may be out of date: al
 To rebuild the passages from the original archive:
 
 `python -m quality_lab.retrieval.documents path/to/vosdroits-2026-12-19.zip`
+
+
+## How the passages are split
+
+- A passage never mixes two sections or two situations of a guide.
+- Maximum size: 200 words. Median: 55 words. Shortest: 6 words.
+- No overlap: each passage keeps its section titles, so it can be understood alone.
+- Tables are written row by row, as `header : value`.
+
+The 200-word limit is a starting choice. It has not been compared with other sizes yet (#43).

@@ -37,3 +37,7 @@ Systran/faster-whisper-tiny (mehrsprachig), faster-whisper 1.2.1, CPU int8, vier
 ## Embedding-Modell für die Dense-Suche
 
 intfloat/multilingual-e5-small, Revision 614241f622f53c4eeff9890bdc4f31cfecc418b3, MIT-Lizenz, ONNX auf der CPU des Referenzgeräts. Der Download ist eine ausdrückliche Handlung (scripts/download_embedding_model.py); die Gewichte liegen nur lokal. Messung: docs/evidence/T9-retrieval-dev.md.
+
+## E02 – Spracherkennung für die Fragen (T7, T11)
+
+Systran/faster-whisper-small, Revision 536b0662742c02347bc0e980a01041f333bce120, MIT-Lizenz, CPU int8, vier Threads, beam_size 1. Auf denselben 20 Aufnahmen hat small 16 % WER, tiny 45 %. Der Pilot (configs/pilot.json) bleibt bei tiny. Messung: docs/evidence/T7-whisper-choice.md.

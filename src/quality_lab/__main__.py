@@ -28,6 +28,13 @@ def main():
     evaluate.add_argument('--methods', nargs='+', choices=('bm25', 'dense', 'hybrid'),
                           default=['bm25', 'dense', 'hybrid'])
     evaluate.add_argument('--output', type=Path)
+    answer = sub.add_parser('answer', help='paid: answers the dev questions with the external LLM')
+    answer.add_argument('--config', type=Path, default=Path('configs/answers.json'))
+    answer.add_argument('--questions', type=Path, default=Path('data/questions.jsonl'))
+    answer.add_argument('--passages', type=Path, default=Path('knowledge/passages.jsonl'))
+    answer.add_argument('--method', choices=('bm25', 'dense', 'hybrid'), default='hybrid')
+    answer.add_argument('--limit', type=int)
+    answer.add_argument('--estimate', action='store_true', help='free: show the highest cost only')
     args = parser.parse_args()
     try:
         if args.command == 'search':
@@ -36,6 +43,10 @@ def main():
         if args.command == 'evaluate-retrieval':
             from .evaluation.retrieval import run_evaluation
             return run_evaluation(args.questions, args.passages, args.split, args.methods, args.output)
+        if args.command == 'answer':
+            from .generation.answers import run_answers
+            return run_answers(args.config, args.questions, args.passages, args.method,
+                               args.limit, args.estimate)
         if args.command == 'run':
             from .runner.pilot import run_pilot
             return run_pilot(args.config, args.limit)

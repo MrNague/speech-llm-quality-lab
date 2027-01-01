@@ -14,6 +14,8 @@ Zwei mehrsprachige Whisper-Konfigurationen und ein französischfähiges lokales 
 
 Deaktiviert; Budget 0 EUR. AP1 enthält keinen externen Inferenzpfad.
 
+**Geändert am 2027-01-01 (T1, T10):** Für die Antworten des LLM ist externe Inferenz erlaubt, mit einer festen Obergrenze von 5 EUR für das ganze Projekt. Die Spracherkennung und die Suche bleiben lokal; Audiodateien werden nie gesendet. Gesendet werden nur der Text der Frage (später auch ihr Transkript) und die gefundenen Passagen. Einzelheiten: docs/T10-answers.md.
+
 ## E04 – Veröffentlichungsumfang
 
 Persönliche Aufnahmen bleiben lokal. Veröffentlichung ist eine separate spätere Handlung.

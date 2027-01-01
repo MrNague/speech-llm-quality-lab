@@ -35,6 +35,15 @@ def main():
     answer.add_argument('--method', choices=('bm25', 'dense', 'hybrid'), default='hybrid')
     answer.add_argument('--limit', type=int)
     answer.add_argument('--estimate', action='store_true', help='free: show the highest cost only')
+    experiment = sub.add_parser('experiment', help='typed against spoken, with the three search methods')
+    start = experiment.add_mutually_exclusive_group(required=True)
+    start.add_argument('--asr-run', help='id of the run that transcribed the recordings')
+    start.add_argument('--resume', help='id of an experiment that stopped')
+    experiment.add_argument('--split', choices=('dev', 'test'), default='dev',
+                            help='use test only once, for the final result')
+    experiment.add_argument('--config', type=Path, default=Path('configs/answers.json'))
+    experiment.add_argument('--questions', type=Path, default=Path('data/questions.jsonl'))
+    experiment.add_argument('--passages', type=Path, default=Path('knowledge/passages.jsonl'))
     record = sub.add_parser('record', help='record the questions with one voice')
     record.add_argument('--speaker', required=True, help='short name, for example voix1')
     record.add_argument('--redo', help='replace one take, for example Q-001')
@@ -55,6 +64,10 @@ def main():
             from .generation.answers import run_answers
             return run_answers(args.config, args.questions, args.passages, args.method,
                                args.limit, args.estimate)
+        if args.command == 'experiment':
+            from .generation.experiment import run_experiment
+            return run_experiment(args.config, args.questions, args.passages, args.split,
+                                  args.asr_run, args.resume)
         if args.command in ('record', 'review'):
             from .data.recordings import run as run_recordings
             name = args.speaker if args.command == 'record' else args.reviewer

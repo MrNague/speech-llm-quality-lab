@@ -59,4 +59,4 @@ Never commit personal recordings, transcripts, model weights or API keys.
 
 Pascal Nague, Michel-Ange and Akepson. Project started by Pascal Cabrel Nague.
 
-No software license has been chosen yet. Models, datasets and recordings keep their own licenses.
+Code: [MIT](LICENSE). Models, datasets and recordings keep their own licenses.

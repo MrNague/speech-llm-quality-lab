@@ -23,7 +23,7 @@ model is refused before any call.
   8,000 tokens per minute, 100 requests and 200,000 tokens per day. The limits page of the account
   has the exact values.
 - At the limit per minute the program waits, and this pause is not counted in `elapsed_s`. At the
-  limit per day it stops with `quota_exhausted`; the 180 answers of T11 need several days.
+  limit per day it stops with `quota_exhausted`. [T11](T11-experiment.md) can continue the next day.
 - Only an account **without a payment method** is free. Groq bills the others, and the program
   cannot see the difference.
 

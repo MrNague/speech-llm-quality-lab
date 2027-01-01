@@ -16,9 +16,12 @@ from ..runner.io import atomic_json
 from ..runner.pilot import atomic_jsonl
 from ..storage.paths import get_runs_dir, get_runtime_root
 from .budget import OVERHEAD_TOKENS, Budget, BudgetExceeded, cost_eur, highest_cost
-from .claude import PRICES, Claude, read_key
-from .llm import LLMError
+from . import claude, groq
+from .llm import LLMError, read_key
 from .prompt import SCHEMA, SYSTEM, VERSION, parse, prompt_hash, user_prompt
+
+
+PRICES = {**groq.PRICES, **claude.PRICES}
 
 
 def ask(question, passages, llm, budget):
@@ -33,7 +36,7 @@ def ask(question, passages, llm, budget):
     try:
         reply = llm.complete(SYSTEM, user, SCHEMA)
     except LLMError as problem:
-        elapsed = perf_counter() - start
+        elapsed = max(0.0, perf_counter() - start - problem.waited_s)
         if not problem.billed:
             budget.settle(entry, 0)
         # Without a reply the tokens are unknown: the highest cost is kept.
@@ -41,7 +44,7 @@ def ask(question, passages, llm, budget):
                  "cost_eur": highest if problem.billed else 0}
         return dict(status=problem.status, raw_output=None, parsed_output=None,
                     elapsed_s=elapsed, error_code=problem.code, usage=usage), not problem.fatal
-    elapsed = perf_counter() - start
+    elapsed = max(0.0, perf_counter() - start - reply.waited_s)
     cost = cost_eur(llm.usd_per_mtok, reply.input_tokens, reply.output_tokens)
     budget.settle(entry, cost)
     parsed, code = (None, reply.problem) if reply.problem else parse(reply.text, passages)
@@ -59,7 +62,7 @@ def skipped(code):
 def load_config(path):
     config = json.loads(Path(path).read_text(encoding="utf-8"))
     if (config.get("schema_version") != "1.0" or config.get("external_enabled") is not True
-            or config["model"] not in PRICES or not 0 < config["budget_eur"] <= 5
+            or config["model"] not in PRICES or not 0 <= config["budget_eur"] <= 5
             or not 0 < config["timeout_s"] <= 600 or config["passages_per_question"] < 1
             or not 0 < config["max_tokens"] <= 16000):
         raise ValueError("Invalid answer configuration")
@@ -92,11 +95,13 @@ def run_answers(config_path, questions_path, passages_path, method="hybrid", lim
     if estimate:
         return print_estimate(config, questions, passages, search, budget)
     if llm is None:
-        key = read_key()
+        provider, model_class = ((groq, groq.Groq) if config["model"] in groq.PRICES
+                                 else (claude, claude.Claude))
+        key = read_key(provider.KEY)
         if not key:
             return error("api_key_missing")  # see .env.example
-        llm = Claude(config["model"], config["effort"], config["max_tokens"],
-                     config["timeout_s"], key)
+        llm = model_class(config["model"], config["effort"], config["max_tokens"],
+                          config["timeout_s"], key)
     budget.spent()  # a damaged ledger must stop the run before it starts
     run_id = str(uuid.uuid4())
     out = get_runs_dir() / run_id
@@ -109,7 +114,7 @@ def run_answers(config_path, questions_path, passages_path, method="hybrid", lim
         model_id=llm.model, model_revision=llm.model, prompt_hash=prompt_hash(),
         normalization_version=NORMALIZATION_VERSION,
         environment={"python": platform.python_version(), "os": platform.system()},
-        cost_status="external-estimated-eur", planned=len(questions),
+        cost_status="external-estimated-eur" if any(llm.usd_per_mtok) else "external-free-plan", planned=len(questions),
         scope="DEV answers; not the final experiment",
         config={**config, "retrieval_method": method, "prompt_version": VERSION})
     atomic_json(out / "run.json", run)

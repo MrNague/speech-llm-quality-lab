@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "external_enabled": true,
+  "budget_eur": 5,
+  "model": "claude-sonnet-5-6",
+  "effort": "low",
+  "max_tokens": 4000,
+  "timeout_s": 120,
+  "passages_per_question": 5
+}

@@ -26,9 +26,31 @@ The `test` questions were not used.
 With a right passage in the first 5 (16 questions), 14 answers are correct. The search is the
 main cause of errors.
 
+## Ten passages instead of five
+
+Second run, same questions, model and prompt (commit `041f98d`, only `passages_per_question` changed):
+
+| Measure | 5 passages | 10 passages |
+|---|---|---|
+| Right passage among those given | 16 of 20 | 17 of 20 |
+| Valid answers | 21 of 21 | 21 of 21 |
+| Correct content, read by hand | 15 of 21 | 18 of 21 |
+| Tokens, all questions | 31,484 | 50,643 |
+
+- Now correct: Q-005, Q-008, Q-015 and Q-027. Q-015 is right but hesitant. Q-027 mentions the notice
+  period without a gold passage.
+- Now wrong: Q-002. The model answered "27 février 2027". The passage only says 2027, so the day is invented.
+- Still wrong: Q-001 and Q-003. The right passage is not in the first 10 either.
+
+`configs/answers.json` now uses 10 passages. The choice was made on `dev` only. The 180 answers of the
+final experiment need about 430,000 tokens, so about three days on the free plan.
+
+The citation check did not catch the invented day: it checks that the cited passage was given, not that
+the passage supports every detail.
+
 ## Limits
 
 - One reader, the AI assistant that wrote the code, judged the content. No person has checked it.
 - Answers that are right but incomplete count as correct: Q-002 (minors), Q-009 (Paris is described
   first, although the city is unknown) and Q-028 (a company agreement can change the rate).
-- One run, 21 questions: differences of one or two answers mean little.
+- One run per setting, 21 questions: differences of one or two answers mean little.

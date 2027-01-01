@@ -6,7 +6,7 @@ import pytest
 anthropic = pytest.importorskip("anthropic")
 import httpx2
 
-from quality_lab.generation.claude import KEY, Claude, read_key
+from quality_lab.generation.claude import Claude
 from quality_lab.generation.llm import LLMError
 from quality_lab.generation.prompt import SCHEMA
 
@@ -80,15 +80,3 @@ def test_only_sent_calls_may_be_billed(problem, code, status, billed):
     with pytest.raises(LLMError) as caught:
         claude(handler).complete("s", "u", SCHEMA)
     assert (caught.value.code, caught.value.status, caught.value.billed) == (code, status, billed)
-
-
-def test_key_from_environment_or_file(tmp_path, monkeypatch):
-    monkeypatch.delenv(KEY, raising=False)
-    path = tmp_path / ".env"
-    assert read_key(path) is None
-    path.write_text(f"# note\n{KEY}=\n")
-    assert read_key(path) is None
-    path.write_text(f'{KEY} = "from-file"\n', encoding="utf-8-sig")
-    assert read_key(path) == "from-file"
-    monkeypatch.setenv(KEY, "from-environment")
-    assert read_key(path) == "from-environment"

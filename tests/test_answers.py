@@ -6,7 +6,7 @@ from jsonschema import Draft202012Validator
 
 from quality_lab.generation import answers
 from quality_lab.generation.budget import Budget, BudgetExceeded, cost_eur, highest_cost
-from quality_lab.generation.llm import LLMError, Reply
+from quality_lab.generation.llm import LLMError, Reply, read_key
 from quality_lab.generation.prompt import parse
 
 PASSAGES = [{"passage_id": "P1", "title": "Carte", "section": "Prix", "text": "Le timbre coûte 25 €."},
@@ -39,6 +39,7 @@ def lab(tmp_path, monkeypatch):
     monkeypatch.setattr(answers, "get_runtime_root", lambda: tmp_path)
     monkeypatch.setattr(answers, "get_runs_dir", lambda: tmp_path / "runs")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.chdir(tmp_path)
     config = {"schema_version": "1.0", "external_enabled": True, "budget_eur": 5,
               "model": "claude-opus-5-6", "effort": "low", "max_tokens": 1000,
@@ -160,3 +161,30 @@ def test_without_a_key_nothing_runs_and_the_estimate_is_free(lab, capsys):
     assert lab(estimate=True)[0] == 0
     assert json.loads(capsys.readouterr().out)["questions"] == 3
     assert not (lab.root / "spending.jsonl").exists()
+
+
+def test_a_zero_budget_refuses_a_paid_model(lab):
+    paid = FakeLLM()
+    _, _, predictions = lab(paid, {"budget_eur": 0})
+    assert paid.calls == 0 and {p["error_code"] for p in predictions} == {"budget_exceeded"}
+
+
+def test_a_free_model_runs_with_a_zero_budget(lab):
+    free = FakeLLM()
+    free.usd_per_mtok = (0.0, 0.0)
+    (lab.root / "spending.jsonl").write_text('{"id": "earlier paid run", "eur": 1}\n')
+    code, run, predictions = lab(free, {"budget_eur": 0})
+    assert code == 0 and run["cost_status"] == "external-free-plan"
+    assert sum(p["usage"]["cost_eur"] for p in predictions) == 0
+
+
+def test_key_from_environment_or_file(tmp_path, monkeypatch):
+    monkeypatch.delenv("SOME_KEY", raising=False)
+    path = tmp_path / ".env"
+    assert read_key("SOME_KEY", path) is None
+    path.write_text("# note\nSOME_KEY=\n")
+    assert read_key("SOME_KEY", path) is None
+    path.write_text('OTHER=x\nSOME_KEY = "from-file"\n', encoding="utf-8-sig")
+    assert read_key("SOME_KEY", path) == "from-file"
+    monkeypatch.setenv("SOME_KEY", "from-environment\n")
+    assert read_key("SOME_KEY", path) == "from-environment"

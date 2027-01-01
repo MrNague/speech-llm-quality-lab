@@ -1,7 +1,4 @@
-"""Claude behind the LLM interface. Needs: pip install -e ".[llm]" """
-import os
-from pathlib import Path
-
+"""Claude behind the LLM interface (paid). Needs: pip install -e ".[llm]" """
 from .llm import LLMError, Reply
 
 KEY = "ANTHROPIC_API_KEY"
@@ -13,18 +10,6 @@ PRICES = {
 }
 PROBLEMS = {"max_tokens": "truncated", "refusal": "refused",
             "schema_enforcement_failed": "invalid_schema"}
-
-
-def read_key(path=Path(".env")):
-    """The key comes from the environment or from .env, which Git ignores."""
-    if os.environ.get(KEY):
-        return os.environ[KEY]
-    if path.is_file():
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            name, _, value = line.partition("=")
-            if name.strip() == KEY:
-                return value.strip().strip("\"'") or None
-    return None
 
 
 class Claude:

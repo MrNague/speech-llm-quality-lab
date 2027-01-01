@@ -66,7 +66,12 @@
         "elisions_boundaries",
         "negation",
         "technical_ids",
-        "colloquial_variants"
+        "colloquial_variants",
+        "numbers",
+        "names",
+        "plain",
+        "ambiguous",
+        "unanswerable"
       ]
     },
     "tags": {

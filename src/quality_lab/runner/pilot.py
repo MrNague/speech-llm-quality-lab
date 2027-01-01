@@ -82,10 +82,14 @@ def run_pilot(config_path, limit=None):
     result = validate_manifest(root, config['manifest'])
     if not result['valid']: raise ValueError('Manifest invalid; run validate first')
     rows = [json.loads(s) for s in (root / config['manifest']).read_text(encoding='utf-8').splitlines()]
+    split = config.get('split', 'dev')
+    if 'split' in config:  # a question set holds both splits, a run uses one
+        rows = [r for r in rows if r['split'] == split]
+        if not rows: raise ValueError('No recording in this split')
     for row in rows:
         corpus_metrics([(row['reference_text'], '')])  # Reject punctuation-only references before inference.
-    if any(r['split'] != 'dev' or r['review_status'] != 'approved' for r in rows):
-        raise ValueError('Every pilot manifest case must be approved and DEV')
+    if any(r['split'] != split or r['review_status'] != 'approved' for r in rows):
+        raise ValueError('Every case must be approved and in the split of the config (default dev)')
     if limit is not None:
         if limit < 1: raise ValueError('Limit must be positive')
         rows = rows[:limit]
@@ -121,7 +125,7 @@ def run_pilot(config_path, limit=None):
                prompt_hash='not-applicable-asr', normalization_version=NORMALIZATION_VERSION,
                environment=dict(python=platform.python_version(), os=platform.system(), packages=versions),
                cost_status='local-no-provider-cost',
-               model_files_hash=model_hash.hexdigest(), planned=len(rows), scope='DEV pilot; not final benchmark',
+               model_files_hash=model_hash.hexdigest(), planned=len(rows), scope=config.get('scope', 'DEV pilot; not final benchmark'),
                config=config, model_load_s=None)
     atomic_json(out / 'run.json', run);
     atomic_jsonl(out / 'inputs.jsonl', rows)
@@ -169,7 +173,7 @@ def run_pilot(config_path, limit=None):
         run['finished_at'] = datetime.now(timezone.utc).isoformat();
         atomic_json(out / 'run.json', run)
     report_pilot(out)
-    print(f"Run {run_id}: {run['status']}; report: runs/{run_id}/report.html")
+    print(f"Run {run_id}: {run['status']}; report: {out / 'report.html'}")
     return 0 if run['status'] == 'completed' else 2
 
 
@@ -197,7 +201,7 @@ def report_pilot(out):
     table = ''.join('<tr>' + ''.join('<td>' + html.escape(str(value)) + '</td>' for value in
                                      [r['case_id'], lookup[r['case_id']]['status'], r['reference_text'],
                                       lookup[r['case_id']]['raw_output']]) + '</tr>' for r in rows)
-    report = '<!doctype html><meta charset="utf-8"><title>ASR DEV pilot</title><h1>ASR DEV pilot</h1><p>Single speaker, fictitious support domain. No final benchmark or generalization claim. RSS is sampled after cases, not peak RAM. Slots and resumability are not implemented yet.</p><pre>' + html.escape(
+    report = '<!doctype html><meta charset="utf-8"><title>ASR report</title><h1>ASR report</h1><p>Small set with few speakers. No final benchmark or generalization claim. RSS is sampled after cases, not peak RAM. Slots and resumability are not implemented yet.</p><pre>' + html.escape(
         json.dumps(metrics, ensure_ascii=False,
                    indent=2)) + '</pre><table><tr><th>Case</th><th>Status</th><th>Reference</th><th>Hypothesis</th></tr>' + table + '</table>'
     (out / 'report.html').write_text(report, encoding='utf-8')

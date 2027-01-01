@@ -28,7 +28,7 @@ def main():
     evaluate.add_argument('--methods', nargs='+', choices=('bm25', 'dense', 'hybrid'),
                           default=['bm25', 'dense', 'hybrid'])
     evaluate.add_argument('--output', type=Path)
-    answer = sub.add_parser('answer', help='paid: answers the dev questions with the external LLM')
+    answer = sub.add_parser('answer', help='answer the dev questions with the external LLM')
     answer.add_argument('--config', type=Path, default=Path('configs/answers.json'))
     answer.add_argument('--questions', type=Path, default=Path('data/questions.jsonl'))
     answer.add_argument('--passages', type=Path, default=Path('knowledge/passages.jsonl'))

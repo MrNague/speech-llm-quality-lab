@@ -45,7 +45,8 @@ class Budget:
         return sum(entries.values())
 
     def reserve(self, eur):
-        if self.spent() + eur > self.cap:
+        spent = self.spent()
+        if eur > 0 and spent + eur > self.cap:  # a free call is always possible
             raise BudgetExceeded
         key = str(uuid.uuid4())
         self._write(key, eur)

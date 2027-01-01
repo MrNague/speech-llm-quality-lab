@@ -14,7 +14,9 @@ Zwei mehrsprachige Whisper-Konfigurationen und ein französischfähiges lokales 
 
 Deaktiviert; Budget 0 EUR. AP1 enthält keinen externen Inferenzpfad.
 
-**Geändert am 2027-01-01 (T1, T10):** Für die Antworten des LLM ist externe Inferenz erlaubt, mit einer festen Obergrenze von 5 EUR für das ganze Projekt. Die Spracherkennung und die Suche bleiben lokal; Audiodateien werden nie gesendet. Gesendet werden nur der Text der Frage (später auch ihr Transkript) und die gefundenen Passagen. Modell: claude-sonnet-5-6, gewählt wegen der Kosten, noch ohne Qualitätsmessung. Einzelheiten: docs/T10-answers.md.
+**Geändert am 2027-01-01 (T1, T10):** Für die Antworten des LLM ist externe Inferenz erlaubt, mit einer festen Obergrenze von 5 EUR für das ganze Projekt. Die Spracherkennung und die Suche bleiben lokal; Audiodateien werden nie gesendet. Gesendet werden nur der Text der Frage (später auch ihr Transkript) und die gefundenen Passagen. Einzelheiten: docs/T10-answers.md.
+
+**Präzisiert am 2027-01-01:** Es wird nur ein kostenloser Zugang genutzt; das Budget ist wieder 0 EUR. Modell: openai/gpt-oss-120b (offene Gewichte) im kostenlosen Tarif von Groq, noch ohne Qualitätsmessung. Der kostenlose Tarif von Mistral enthält laut Dokumentation keine API-Nutzung mehr.
 
 ## E04 – Veröffentlichungsumfang
 

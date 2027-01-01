@@ -27,9 +27,10 @@ flowchart LR
 |---|---|
 | Audio validation, Whisper pilot, WER/CER | Working |
 | Interface design | Ready |
-| Document search, AI answers, connected interface | Planned |
+| Document search: BM25, dense, hybrid | Working |
+| AI answers, connected interface | Planned |
 
-There are no RAG results yet.
+First search results, on 20 typed development questions: BM25 finds a useful passage for 9, dense for 14, hybrid for 16. [Details and limits](docs/evidence/T9-retrieval-dev.md). There are no results on spoken questions or AI answers yet.
 
 ## Quick start
 

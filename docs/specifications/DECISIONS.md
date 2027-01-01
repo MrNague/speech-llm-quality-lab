@@ -29,3 +29,7 @@ JSON Schema Draft 2020-12, schema_version 1.0. Relative POSIX-Pfade auch unter W
 ## E02 – AP2 Pilotkandidat
 
 Systran/faster-whisper-tiny (mehrsprachig), faster-whisper 1.2.1, CPU int8, vier Threads, beam_size 1. Der Download löst die Modellrevision auf und speichert den unveränderlichen Commit. Kandidat, keine endgültige Auswahl: reale N5100-Inferenz und Lizenznachweis des heruntergeladenen Standes sind vor Benchmarkfreigabe zu prüfen. Die Downloadquelle nennt MIT. Quellen: https://huggingface.co/Systran/faster-whisper-tiny und https://github.com/SYSTRAN/faster-whisper . Keine Leistungsbehauptung.
+
+## Embedding-Modell für die Dense-Suche
+
+intfloat/multilingual-e5-small, Revision 614241f622f53c4eeff9890bdc4f31cfecc418b3, MIT-Lizenz, ONNX auf der CPU des Referenzgeräts. Der Download ist eine ausdrückliche Handlung (scripts/download_embedding_model.py); die Gewichte liegen nur lokal. Messung: docs/evidence/T9-retrieval-dev.md.

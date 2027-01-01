@@ -19,11 +19,23 @@ def main():
     search.add_argument('question')
     search.add_argument('--passages', type=Path, default=Path('knowledge/passages.jsonl'))
     search.add_argument('--limit', type=int, default=5)
+    search.add_argument('--method', choices=('bm25', 'dense', 'hybrid'), default='bm25')
+    evaluate = sub.add_parser('evaluate-retrieval')
+    evaluate.add_argument('--questions', type=Path, default=Path('data/questions.jsonl'))
+    evaluate.add_argument('--passages', type=Path, default=Path('knowledge/passages.jsonl'))
+    evaluate.add_argument('--split', choices=('dev', 'test'), default='dev',
+                          help='use test only once, for the final result')
+    evaluate.add_argument('--methods', nargs='+', choices=('bm25', 'dense', 'hybrid'),
+                          default=['bm25', 'dense', 'hybrid'])
+    evaluate.add_argument('--output', type=Path)
     args = parser.parse_args()
     try:
         if args.command == 'search':
             from .retrieval.search import run_search
-            return run_search(args.question, args.passages, args.limit)
+            return run_search(args.question, args.passages, args.limit, args.method)
+        if args.command == 'evaluate-retrieval':
+            from .evaluation.retrieval import run_evaluation
+            return run_evaluation(args.questions, args.passages, args.split, args.methods, args.output)
         if args.command == 'run':
             from .runner.pilot import run_pilot
             return run_pilot(args.config, args.limit)

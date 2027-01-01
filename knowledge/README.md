@@ -24,4 +24,4 @@ To rebuild the passages from the original archive:
 - No overlap: each passage keeps its section titles, so it can be understood alone.
 - Tables are written row by row, as `header : value`.
 
-The 200-word limit is a starting choice. It has not been compared with other sizes yet (#43).
+The 200-word limit is a starting choice. It has not been compared with other sizes: new passages would need new gold labels.

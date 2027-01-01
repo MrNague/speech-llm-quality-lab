@@ -1,0 +1,34 @@
+# T10: first answers on the development questions
+
+Run of 2027-01-01, commit `7a2edd5`: 21 typed `dev` questions, hybrid search, 5 passages,
+`openai/gpt-oss-120b` on Groq's free plan, low effort, prompt `v1` (`c9691022c5a6`).
+The `test` questions were not used.
+
+| Measure | Result |
+|---|---|
+| Valid answers (format and citations) | 21 of 21 |
+| Expected action (answer, clarify, abstain) | 17 of 21 |
+| Correct content, read by hand | 15 of 21 |
+| Median answer time | 0.64 s |
+| Tokens, all questions | 31,484 |
+| Cost | 0 EUR |
+
+## The six wrong answers
+
+| Question | Cause | What happened |
+|---|---|---|
+| Q-001, Q-003 | search | No right passage in the first 5. The model abstained. |
+| Q-008 | search | No right passage. The model gave the steps for a theft abroad and never named the police. |
+| Q-027 | search | No right passage. The model asked for the type of contract. |
+| Q-005 | model | The passage says the card must be collected "personnellement". The model abstained. |
+| Q-015 | model | The passage allows a dog, except dangerous ones. The model said the landlord may forbid it. |
+
+With a right passage in the first 5 (16 questions), 14 answers are correct. The search is the
+main cause of errors.
+
+## Limits
+
+- One reader, the AI assistant that wrote the code, judged the content. No person has checked it.
+- Answers that are right but incomplete count as correct: Q-002 (minors), Q-009 (Paris is described
+  first, although the city is unknown) and Q-028 (a company agreement can change the rate).
+- One run, 21 questions: differences of one or two answers mean little.

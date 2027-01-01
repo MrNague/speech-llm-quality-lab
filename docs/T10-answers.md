@@ -74,4 +74,4 @@ and the prompt hash.
 - **The answers can still change between two runs**: Groq uses the temperature 0 and the seed 0,
   but does not guarantee the same result.
 
-No quality result is given here: no real call has been made yet.
+First result on the development questions: [evidence/T10-answers-dev.md](evidence/T10-answers-dev.md).

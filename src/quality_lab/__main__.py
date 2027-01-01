@@ -35,6 +35,14 @@ def main():
     answer.add_argument('--method', choices=('bm25', 'dense', 'hybrid'), default='hybrid')
     answer.add_argument('--limit', type=int)
     answer.add_argument('--estimate', action='store_true', help='free: show the highest cost only')
+    record = sub.add_parser('record', help='record the questions with one voice')
+    record.add_argument('--speaker', required=True, help='short name, for example voix1')
+    record.add_argument('--redo', help='replace one take, for example Q-001')
+    record.add_argument('--questions', type=Path, default=Path('data/questions.jsonl'))
+    review = sub.add_parser('review', help='check the recordings of the other voice')
+    review.add_argument('--reviewer', required=True, help='short name, for example voix2')
+    review.add_argument('--redo', help='check one question again, for example Q-001')
+    review.add_argument('--questions', type=Path, default=Path('data/questions.jsonl'))
     args = parser.parse_args()
     try:
         if args.command == 'search':
@@ -47,6 +55,10 @@ def main():
             from .generation.answers import run_answers
             return run_answers(args.config, args.questions, args.passages, args.method,
                                args.limit, args.estimate)
+        if args.command in ('record', 'review'):
+            from .data.recordings import run as run_recordings
+            name = args.speaker if args.command == 'record' else args.reviewer
+            return run_recordings(args.command, name, args.questions, args.redo)
         if args.command == 'run':
             from .runner.pilot import run_pilot
             return run_pilot(args.config, args.limit)

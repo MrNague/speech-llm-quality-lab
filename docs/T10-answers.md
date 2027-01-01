@@ -7,13 +7,28 @@ final experiment (T11).
 ## Use
 
 ```
-python -m pip install -e ".[llm]"
-python -m quality_lab answer --estimate     # free: no key, no call
-python -m quality_lab answer --limit 3      # paid
+python -m quality_lab answer --limit 3
+python -m quality_lab answer --estimate     # highest cost, without key or call
 ```
 
 The key goes in `.env` (copy `.env.example`), which Git ignores, or in the environment variable
-`ANTHROPIC_API_KEY`. The settings are in `configs/answers.json`.
+`GROQ_API_KEY`. The settings are in `configs/answers.json`.
+
+## The model
+
+`openai/gpt-oss-120b`, an open model, on Groq's free plan. The budget is set to 0 EUR, so a paid
+model is refused before any call.
+
+- [Groq's limits](https://console.groq.com/docs/rate-limits), read on 2027-01-01: 10 requests and
+  8,000 tokens per minute, 100 requests and 200,000 tokens per day. The limits page of the account
+  has the exact values.
+- At the limit per minute the program waits, and this pause is not counted in `elapsed_s`. At the
+  limit per day it stops with `quota_exhausted`; the 180 answers of T11 need several days.
+- Only an account **without a payment method** is free. Groq bills the others, and the program
+  cannot see the difference.
+
+Claude (`generation/claude.py`) is the paid alternative. It needs `pip install -e ".[llm]"`, the
+variable `ANTHROPIC_API_KEY`, and a `budget_eur` between 0 and 5.
 
 ## What one answer contains
 
@@ -28,13 +43,14 @@ An answer that cites a passage it did not receive, or that cites nothing, is sav
 | No reply in time | `timeout` | `timeout` | continue |
 | Connection lost, server error, rate limit | `inference_error` | `connection_error`, `bad_response`, `http_5xx`, `rate_limited` | continue |
 | Wrong key, no credit, invalid request | `inference_error` | `http_4xx` | skipped |
+| Daily limit of the free plan | `inference_error` | `quota_exhausted` | skipped |
 | Cut off, refused, unusable | `invalid_output` | `truncated`, `refused`, `invalid_json`, `invalid_schema`, `unknown_citation`, `missing_citation` | continue |
 | Spending cap | `skipped` | `budget_exceeded` | skipped |
 
 Every prediction stores its time, tokens and cost. The run stores the model, the prompt version
 and the prompt hash.
 
-## The 5 EUR cap
+## The spending cap (paid models)
 
 - Before each call, the highest cost the call can have is written to `spending.jsonl` in the
   QualityLab folder. If the total could pass the cap, the call is not made.
@@ -52,9 +68,10 @@ and the prompt hash.
 
 - **One interface** (`generation/llm.py`). Another provider needs one class like
   `generation/claude.py`.
-- **No automatic retry**, because a retry after a timeout could be billed twice.
+- **No retry after a timeout**, because a paid call could be billed twice. Only a rate limit is
+  tried again.
 - **No fallback model** after a refusal: one run must measure one model.
-- **The answers are not deterministic**: the provider offers no fixed seed or temperature for
-  these models. Two runs can differ.
+- **The answers can still change between two runs**: Groq uses the temperature 0 and the seed 0,
+  but does not guarantee the same result.
 
-No quality result is given here: no paid call has been made yet.
+No quality result is given here: no real call has been made yet.

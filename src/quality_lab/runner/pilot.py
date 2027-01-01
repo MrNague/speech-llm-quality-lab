@@ -16,7 +16,7 @@ from quality_lab.storage.paths import get_runs_dir
 
 from quality_lab.data.validation import validate_manifest, safe_path
 from quality_lab.evaluation.asr_metrics import corpus_metrics, NORMALIZATION_VERSION
-from .io import atomic_json
+from .io import atomic_json, replace_file
 
 
 def atomic_jsonl(path, rows):
@@ -29,7 +29,7 @@ def atomic_jsonl(path, rows):
             for row in rows: f.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + '\n')
             f.flush();
             os.fsync(f.fileno())
-        os.replace(name, path)
+        replace_file(name, path)
     finally:
         if name and os.path.exists(name): os.unlink(name)
 

@@ -69,6 +69,15 @@ def load_config(path):
     return config
 
 
+def make_llm(config):
+    """The model of the configuration, or None without a key."""
+    provider, model_class = ((groq, groq.Groq) if config["model"] in groq.PRICES
+                             else (claude, claude.Claude))
+    key = read_key(provider.KEY)
+    return model_class(config["model"], config["effort"], config["max_tokens"],
+                       config["timeout_s"], key) if key else None
+
+
 def commit_id():
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
@@ -95,13 +104,9 @@ def run_answers(config_path, questions_path, passages_path, method="hybrid", lim
     if estimate:
         return print_estimate(config, questions, passages, search, budget)
     if llm is None:
-        provider, model_class = ((groq, groq.Groq) if config["model"] in groq.PRICES
-                                 else (claude, claude.Claude))
-        key = read_key(provider.KEY)
-        if not key:
+        llm = make_llm(config)
+        if llm is None:
             return error("api_key_missing")  # see .env.example
-        llm = model_class(config["model"], config["effort"], config["max_tokens"],
-                          config["timeout_s"], key)
     budget.spent()  # a damaged ledger must stop the run before it starts
     run_id = str(uuid.uuid4())
     out = get_runs_dir() / run_id

@@ -1,6 +1,6 @@
 # T10: first answers on the development questions
 
-Run of 2027-01-01, commit `7a2edd5`: 21 typed `dev` questions, hybrid search, 5 passages,
+Run of 2027-01-01, commit `a2de708`: 21 typed `dev` questions, hybrid search, 5 passages,
 `openai/gpt-oss-120b` on Groq's free plan, low effort, prompt `v1` (`c9691022c5a6`).
 The `test` questions were not used.
 
@@ -28,7 +28,7 @@ main cause of errors.
 
 ## Ten passages instead of five
 
-Second run, same questions, model and prompt (commit `041f98d`, only `passages_per_question` changed):
+Second run, same questions, model and prompt (commit `9f96b31`, only `passages_per_question` changed):
 
 | Measure | 5 passages | 10 passages |
 |---|---|---|

@@ -146,6 +146,6 @@ def test_audio_outside_its_folder_or_missing_is_refused(storage):
     get("/api/recordings/R-2/audio", 404)
 
 
-def test_api_is_read_only_and_local():
+def test_results_are_read_only_and_local():
     assert client.post("/api/runs", json={}).status_code == 405
     assert client.get("/api/runs", headers={"host": "example.com"}).status_code == 400

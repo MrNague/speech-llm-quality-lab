@@ -9,8 +9,8 @@ npm run lint
 npm run build
 ```
 
-Overview, End-to-End and LLM Review show real results. They need the API: `python -m backend` in the root folder (see `backend/README.md`).
-Data Quality and ASR Analysis still show invented values.
+The pages show real data. They need the API: `python -m backend` in the root folder (see `backend/README.md`).
+Without a real run, a page shows the sample and its "Sample data" label.
 
 ## Rate the answers
 
@@ -30,6 +30,7 @@ Open <http://localhost:5173/components> while `npm run dev` runs: it shows every
 | `Button`, `IconButton` | `variant="secondary"`, or `as={Link}` for a link. An icon needs a `label` |
 | `Segmented` | One choice among a few: method, severity, score |
 | `Tabs` | Tabs with their panel |
+| `WordAlignment`, `ErrorKinds` | Said above heard, and the number of each kind of error |
 | `Mark`, `DiffText` | A highlighted word, or the whole difference between two texts |
 | `AudioPlayer` | Play button, waveform of the real file and time |
 | `PassageRow` | A retrieved passage with rank, source and score |
@@ -39,7 +40,7 @@ Open <http://localhost:5173/components> while `npm run dev` runs: it shows every
 | `Badge`, `Checkbox`, `SampleLabel` | Status, checkbox, and the "Sample data" label |
 
 Layout and text classes are in `src/index.css`: `page-head`, `stack`, `split`, `pair`, `between`, `filters`,
-`facts`, `numbers`, `alignment`, `kinds`, `criterion`, `note`, `label`, `mono`, `quote`.
+`facts`, `numbers`, `criterion`, `note`, `label`, `mono`, `quote`.
 
 ## Rules
 

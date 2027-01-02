@@ -16,8 +16,9 @@ const byId = (records, field) => Object.fromEntries((records ?? []).map((r) => [
 /** A run with answers and all that is needed to show it. Without `runId`: the newest real one, or the sample. */
 export function useAnswers(runId, kinds = ["experiment", "answers"]) {
   const all = useApi("/api/runs");
-  const runs = (all.data ?? []).filter((r) => kinds.includes(r.kind));
-  const run = runs.find((r) => r.run_id === runId) ?? runs.find((r) => !r.fictional) ?? runs[0];
+  const runs = (all.data ?? []).filter((r) => kinds.includes(r.kind) || r.kind === "damaged");
+  const readable = runs.filter((r) => r.kind !== "damaged");
+  const run = readable.find((r) => r.run_id === runId) ?? readable.find((r) => !r.fictional) ?? readable[0];
   const predictions = useApi(run ? `/api/runs/${run.run_id}/predictions` : null);
   const asrRun = predictions.data?.find((p) => p.asr_source)?.asr_source.run_id;
   const transcripts = useApi(asrRun ? `/api/runs/${asrRun}/predictions` : null);

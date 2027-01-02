@@ -7,6 +7,7 @@ import { Card, CardHeader } from "../components/ui/Card";
 import { SampleLabel } from "../components/ui/SampleLabel";
 import { audioUrl, useApi } from "../lib/api";
 import { METHODS, findError, keyOf, queryOf, useAnswers } from "../lib/answers";
+import { percent } from "../lib/percent";
 import { runName } from "../lib/runName";
 
 const real = (records) => records?.filter((r) => !r.fictional) ?? [];
@@ -32,12 +33,12 @@ function comparison(run, report, metrics) {
   };
 }
 
-function Bar({ tone, percent }) {
-  if (percent === undefined) return <p className="label">Not available</p>;
+function Bar({ tone, value }) {
+  if (value === undefined) return <p className="label">Not available</p>;
   return (
     <div className="track">
-      <div className={`bar bar-${tone} ${percent < 25 ? "short" : ""}`} style={{ width: `${percent}%` }}>
-        <span><span className="sr-only">{tone} </span>{percent.toFixed(0)}%</span>
+      <div className={`bar bar-${tone} ${value < 25 ? "short" : ""}`} style={{ width: `${value}%` }}>
+        <span><span className="sr-only">{tone} </span>{value.toFixed(0)}%</span>
       </div>
     </div>
   );
@@ -51,6 +52,9 @@ export default function Overview() {
   const recordings = useApi("/api/recordings");
   const runs = useApi("/api/runs");
   const latest = runs.data?.find((r) => !r.fictional && ["experiment", "answers"].includes(r.kind));
+  const transcribed = runs.data?.find((r) => !r.fictional && r.kind === "transcripts" && (run?.fictional || r.run_id === run?.config?.asr_run));
+  const damaged = runs.data?.filter((r) => r.kind === "damaged").length;
+  const compared = useApi(transcribed ? `/api/runs/${transcribed.run_id}/transcripts` : null);
   const given = useApi(latest ? `/api/runs/${latest.run_id}/predictions` : null);
   const ratings = useApi(latest ? `/api/runs/${latest.run_id}/ratings` : null);
 
@@ -74,6 +78,7 @@ export default function Overview() {
         <Button as={Link} to={`/end-to-end?run=${run.run_id}`}>Open the comparison</Button>
       </div>
       <div className="stack">
+        {damaged > 0 && <p role="alert" className="note">{damaged} {damaged === 1 ? "run" : "runs"} cannot be read. The values may come from an older one.</p>}
         <div className="split">
           <Card>
             <CardHeader title={chart?.title ?? "Written against spoken"} action={run.fictional && <SampleLabel />} />
@@ -83,7 +88,7 @@ export default function Overview() {
                 {chart.rows.map(({ label, typed, spoken }) => (
                   <div key={label} className="bars">
                     <b>{label}</b>
-                    <div><Bar tone="written" percent={typed} /><Bar tone="spoken" percent={spoken} /></div>
+                    <div><Bar tone="written" value={typed} /><Bar tone="spoken" value={spoken} /></div>
                     <span className="loss">{typed === undefined || spoken === undefined ? "" : points(typed - spoken)}</span>
                   </div>
                 ))}
@@ -97,8 +102,9 @@ export default function Overview() {
             <dl className="facts mt-4">
               <div><dt>Documents</dt><dd>{documents}</dd></div>
               <div><dt>Questions</dt><dd>{real(Object.values(cases)).length}</dd></div>
-              <div><dt>Recordings checked</dt><dd>{real(recordings.data).length}</dd></div>
-              <div><dt>Transcription errors (WER)</dt><dd>Not available</dd></div>
+              <div><dt>Recordings checked</dt><dd>{real(recordings.data).filter((r) => r.review_status === "approved").length}</dd></div>
+              <div><dt>Transcription errors (WER)</dt><dd>{percent(compared.data?.wer)}</dd></div>
+              {compared.data && <div><dt>Recordings in this WER</dt><dd>{compared.data.compared} of {compared.data.planned}</dd></div>}
               <div><dt>Answers rated, latest run</dt><dd>{latest ? `${rated} of ${toRate}` : "Not available"}</dd></div>
             </dl>
           </Card>

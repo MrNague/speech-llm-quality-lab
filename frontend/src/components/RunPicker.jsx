@@ -6,7 +6,7 @@ export function RunPicker({ runs, run, onChange }) {
     <div className="flex min-w-0 flex-wrap items-center gap-3">
       {run.fictional && <SampleLabel />}
       <select aria-label="Run" value={run.run_id} onChange={(e) => onChange(e.target.value)}>
-        {runs.map((r) => <option key={r.run_id} value={r.run_id}>{runName(r)}</option>)}
+        {runs.map((r) => <option key={r.run_id} value={r.run_id} disabled={r.kind === "damaged"}>{runName(r)}</option>)}
       </select>
     </div>
   );

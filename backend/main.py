@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import ratings, results
+from backend import ratings, results, transcripts
 
 Branch = Literal["exact_text", "asr_transcript", "asr"]
 Method = Literal["bm25", "dense", "hybrid"]
@@ -89,6 +89,17 @@ def get_report(run_id: str):
     return results.report(run_id)
 
 
+@app.get("/api/runs/{run_id}/transcripts")
+def get_transcripts(run_id: str):
+    """Each transcript next to what was said, with WER and CER. Only for a run of kind `transcripts`."""
+    if find(results.runs(), "run_id", run_id)["kind"] != "transcripts":
+        raise HTTPException(404, "This run has no transcripts")
+    try:
+        return transcripts.compare(run_id)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise HTTPException(422, "The files of this run are damaged")
+
+
 @app.get("/api/runs/{run_id}/ratings")
 def list_ratings(
     run_id: str,
@@ -138,7 +149,14 @@ def get_passage(passage_id: str):
 
 @app.get("/api/recordings")
 def list_recordings():
-    return [record for _, record in results.recordings()]
+    runs = transcripts.newest_runs()
+    return [{**record, "transcripts_run_id": runs.get(record["case_id"])} for _, record in results.recordings()]
+
+
+@app.get("/api/validation")
+def validate_recordings():
+    """The errors that `quality_lab validate` finds in each set of recordings."""
+    return results.validation()
 
 
 @app.get("/api/recordings/{case_id}/audio")

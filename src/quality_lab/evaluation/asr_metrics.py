@@ -63,6 +63,28 @@ def edits(reference, hypothesis):
             "errors": s+d+i, "reference_units": len(reference)}
 
 
+def align(reference, hypothesis):
+    """Return [said, heard] for each word, with None for a missing side. Same choices as `edits`."""
+    rows = [list(range(len(hypothesis)+1))]
+    for i, r in enumerate(reference, 1):
+        row = [i]
+        for j, h in enumerate(hypothesis, 1):
+            row.append(min(rows[-1][j-1]+(r != h), rows[-1][j]+1, row[-1]+1))
+        rows.append(row)
+    pairs, i, j = [], len(reference), len(hypothesis)
+    while i or j:
+        if i and j and rows[i][j] == rows[i-1][j-1]+(reference[i-1] != hypothesis[j-1]):
+            i, j = i-1, j-1
+            pairs.append([reference[i], hypothesis[j]])
+        elif i and rows[i][j] == rows[i-1][j]+1:
+            i -= 1
+            pairs.append([reference[i], None])
+        else:
+            j -= 1
+            pairs.append([None, hypothesis[j]])
+    return pairs[::-1]
+
+
 def corpus_metrics(pairs, mode="normalized"):
     words = dict(substitutions=0, deletions=0, insertions=0, errors=0, reference_units=0)
     chars = words.copy()

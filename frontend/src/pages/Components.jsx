@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AudioPlayer } from "../components/AudioPlayer";
 import { DiffText } from "../components/DiffText";
 import { PassageRow } from "../components/PassageRow";
+import { ErrorKinds, WordAlignment } from "../components/WordAlignment";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card, CardHeader } from "../components/ui/Card";
@@ -35,12 +36,9 @@ export default function Components() {
         <div className="split">
           <Card>
             <CardHeader title="Word alignment" action={<span className="label">1 substitution</span>} />
-            <div className="alignment" style={{ "--words": 5 }}>
-              <span className="label">Reference</span><span>Un</span><span>CDD</span><span>de</span><Mark>six</Mark><span>mois</span>
-              <span className="label">Transcript</span><span>Un</span><span>CDD</span><span>de</span><Mark tone="spoken">dix</Mark><span>mois</span>
-            </div>
+            <WordAlignment pairs={[["un", "un"], ["cdd", "cdd"], ["de", "de"], ["six", "dix"], ["mois", "mois"]]} />
             <div className="my-5"><DiffText reference="Un CDD de six mois" prediction="Un CDD de dix mois" /></div>
-            <div className="kinds"><b className="text-spoken-text">↔ Substitution: 1</b><span>+ Insertion: 0</span><span>− Deletion: 0</span></div>
+            <ErrorKinds pairs={[["six", "dix"]]} />
           </Card>
           <Card>
             <h2>Metrics</h2>
@@ -70,7 +68,7 @@ export default function Components() {
           </dl>
           <label htmlFor="notes">Notes</label>
           <textarea id="notes" placeholder="Why this score?" />
-          <div className="mt-5 flex gap-4"><Button>Save review</Button><Button variant="secondary">Next case</Button><Button disabled>Disabled</Button></div>
+          <div className="mt-5 flex flex-wrap gap-4"><Button>Save review</Button><Button variant="secondary">Next case</Button><Button disabled>Disabled</Button></div>
         </Card>
       </div>
     </>

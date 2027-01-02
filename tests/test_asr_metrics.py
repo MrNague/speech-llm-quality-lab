@@ -190,3 +190,15 @@ def test_missing_or_empty_reference_rejected(mode, reference):
 def test_missing_reference_message_is_consistent(mode):
     with pytest.raises(ValueError, match="must be a string"):
         corpus_metrics([(None, "bonjour")], mode=mode)
+
+
+def test_alignment_has_the_same_errors_as_the_metrics():
+    import random
+    from quality_lab.evaluation.asr_metrics import align, edits
+    rng = random.Random(1)
+    for _ in range(300):
+        said, heard = (rng.choices("abc", k=rng.randrange(7)) for _ in range(2))
+        pairs = align(said, heard)
+        assert [s for s, _ in pairs if s] == said and [h for _, h in pairs if h] == heard
+        assert sum(s != h for s, h in pairs) == edits(said, heard)["errors"]
+        assert sum(h is None for _, h in pairs) == edits(said, heard)["deletions"]

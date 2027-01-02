@@ -15,8 +15,8 @@ const pages = [
   ["/llm-review", "LLM Review"],
 ];
 
-// These pages still show invented values (T15). The others label their own sample data.
-const invented = ["/data-quality", "/asr-analysis", "/components"];
+// The pages label their own sample data. Only this one is invented as a whole.
+const invented = ["/components"];
 
 export function TopNav() {
   const { pathname } = useLocation();

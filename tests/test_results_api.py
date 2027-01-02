@@ -162,5 +162,59 @@ def test_kind_and_report_of_a_run(storage):
     write(folder / "report.json", {"questions": 1})
     assert get(url)["kind"] == "experiment" and get(f"{url}/report") == {"questions": 1}
     (folder / "predictions.jsonl").write_text("{", encoding="utf-8")
-    assert get(url)["kind"] is None
+    assert get(url)["kind"] == "damaged"
     get("/api/runs/unknown/report", 404)
+
+
+def test_transcripts_are_compared_with_what_was_said(storage):
+    sample = get("/api/runs/sample-asr-run/transcripts")
+    assert sample["recordings"][0]["question_id"] == "sample-Q-014"
+    assert ["six", "dix"] in sample["recordings"][0]["alignment"]
+    assert sample["recordings"][0]["answers_run_id"] == "sample-rag-run"
+
+    folder, url = add_run(storage), f"/api/runs/{RUN_ID}/transcripts"
+    get(url, 404)
+    write(folder / "inputs.jsonl", *({"case_id": c, "reference_text": text, "group_id": "Q-001"} for c, text in
+                                     [("A", "Un deux trois."), ("B", "Un deux"), ("C", "Quatre"), ("D", "")]))
+    assert get(url)["wer"] is None and get(url)["planned"] == 4  # failed before the first result
+    write(folder / "predictions.jsonl",
+          {"case_id": "A", "branch": "asr", "status": "success", "raw_output": "un trois"},
+          {"case_id": "B", "branch": "asr", "status": "timeout", "raw_output": None, "error_code": "timeout"},
+          {"case_id": "D", "branch": "asr", "status": "success", "raw_output": "cinq"})
+    found = get(url)
+    a, b, c, d = found["recordings"]
+    assert a["alignment"] == [["un", "un"], ["deux", None], ["trois", "trois"]] and a["question_id"] == "Q-001"
+    assert found["wer"] == a["wer"] == pytest.approx(1 / 3) and found["compared"] == 1
+    assert (b["status"], c["status"], d["status"]) == ("timeout", "missing", "success")
+    assert b["wer"] is c["wer"] is d["wer"] is None
+    assert a["answers_run_id"] is None
+    other = "9f14e45f-ceea-467f-a0e6-1b2c3d4e5f60"
+    write(add_run(storage, other) / "predictions.jsonl", {
+        "case_id": "Q-001", "branch": "asr_transcript", "asr_source": {"run_id": RUN_ID, "case_id": "A"}})
+    assert [r["answers_run_id"] for r in get(url)["recordings"]] == [other, None, None, None]
+
+    write(storage / "local" / "q" / "audio_manifest.jsonl", {"case_id": "A"}, {"case_id": "Z"})
+    assert [r["transcripts_run_id"] for r in get("/api/recordings")[-2:]] == [RUN_ID, None]
+    (folder / "inputs.jsonl").write_text("{", encoding="utf-8")
+    assert get(url, 422)["detail"] == "The files of this run are damaged"
+
+
+def test_les_miserables_show_their_real_text():
+    first = next(r for r in get("/api/recordings") if r["case_id"] == "lesmis_0001")
+    assert first["reference_text"].startswith("Chapitre I La Charybde") and first["review_status"] == "pending"
+    assert client.get("/api/recordings/lesmis_0001/audio").status_code == 200
+
+
+def test_damaged_labels_do_not_hide_the_other_recordings(tmp_path, monkeypatch):
+    monkeypatch.setattr(results, "LESMIS", tmp_path / "labels.csv")
+    for content in ("audio_path;other\na.wav;1\n".encode(), "audio_path;validated_text\né\n".encode("cp1252")):
+        results.LESMIS.write_bytes(content)
+        assert {r["fictional"] for r in get("/api/recordings")} == {True}
+
+
+def test_validation_errors_of_private_recordings(storage):
+    assert get("/api/validation") == []
+    write(storage / "local" / "questions" / "audio_manifest.jsonl", {"case_id": "R-1"})
+    (found,) = get("/api/validation")
+    assert found["dataset"] == "questions" and not found["valid"]
+    assert found["errors"][0]["code"] == "schema_error" and found["errors"][0]["case_id"] == "R-1"

@@ -111,6 +111,9 @@
   .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
   .tabs button { height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 700; font-size: 16px; }
   .tabs button[aria-selected=true] { background: var(--on); color: var(--on-text); box-shadow: 0 4px 0 var(--on-edge); }
+  .details { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding-bottom: 8px; overflow-y: auto; }
+  tr[aria-selected=true], tr:has([aria-current]) { background: var(--on); }
+  td button { text-align: left; }
   .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
   .filters input { width: 260px; }
 
@@ -132,9 +135,9 @@
   .numbers { display: grid; grid-template-columns: 1fr 1fr; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
   .numbers b { display: block; font: 700 40px/1.2 var(--font-display); letter-spacing: -1.4px; }
   /* Two rows of words: a label, then --words columns. */
-  .alignment { display: grid; grid-template-columns: 110px repeat(var(--words, 5), minmax(0, 1fr)); gap: 14px 8px; align-items: center; padding: 18px 0 22px; border-block: 1px solid var(--line); text-align: center; font-size: 23px; }
-  .alignment .label { text-align: left; }
-  .alignment .mark { padding: 5px 0; }
+  .alignment { display: flex; flex-wrap: wrap; gap: 14px 10px; padding: 18px 0 22px; border-block: 1px solid var(--line); font-size: 20px; }
+  .alignment > span { display: grid; gap: 8px; text-align: center; }
+  .alignment .mark { min-width: 28px; padding: 3px 6px; }
   .kinds { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 
   /* Written against spoken, in percent. The inset edges keep the length of a bar exact. */
@@ -165,6 +168,7 @@
     .site-nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; margin-top: 14px; }
     .page { padding: 30px 25px; }
     .split { grid-template-columns: minmax(0, 1fr); }
+    .details { position: static; max-height: none; overflow: visible; }
     .card { padding: 20px; }
   }
   @media (max-width: 760px) {
@@ -188,6 +192,7 @@
     .tabs { gap: 0; justify-content: space-between; }
     .tabs button { padding: 0 9px; font-size: 14px; }
     .filters input { width: 100%; }
+    .hide { display: none; }
     .filters select { flex: 1; }
     .quote { font-size: 18px; }
     .bars { grid-template-columns: 62px minmax(0, 1fr) 68px; }
@@ -195,7 +200,6 @@
     .criterion { display: block; }
     .criterion .segmented { margin-top: 8px; }
     .numbers b { font-size: 32px; }
-    .alignment { grid-template-columns: 72px repeat(var(--words, 5), minmax(0, 1fr)); gap: 12px 2px; font-size: 15px; }
     .audio { gap: 10px; }
   }
 }

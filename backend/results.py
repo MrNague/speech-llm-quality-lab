@@ -99,23 +99,25 @@ def passages():
 def recordings():
     """Return (folder, record) for each known recording."""
     found = [(FIXTURE_AUDIO, r) for r in read(FIXTURE_AUDIO / "audio_manifest.jsonl", True)]
-    found += [(ROOT / "data", record) for record in lesmis()]
+    private = []
     for manifest in sorted(LOCAL_AUDIO.glob("*/audio_manifest.jsonl")):
         try:
-            found += [(manifest.parent, {**r, "case_id": r["case_id"]}) for r in read(manifest, False)]
+            private += [(manifest.parent, {**r, "case_id": r["case_id"]}) for r in read(manifest, False)]
         except (OSError, ValueError, KeyError, TypeError):
             log.warning("Recordings ignored, manifest is not valid: %s", manifest)
-    return found
+    converted = {record["case_id"] for _, record in private}
+    found += [(ROOT / "data", record) for record in lesmis() if record["case_id"] not in converted]
+    return found + private
 
 
 def lesmis():
-    """The 20 recordings of Les Misérables. They have no manifest and no review yet (T5)."""
+    """The 20 original recordings of Les Misérables, used until scripts/prepare_lesmis.py has converted them."""
     try:
         with LESMIS.open(encoding="utf-8-sig", newline="") as file:
             return [{"case_id": Path(row["audio_path"]).stem, "audio_path": row["audio_path"],
                      "reference_text": row["validated_text"], "duration_s": float(row["duration_sec"].replace(",", ".")),
                      "review_status": row["review_status"] or "pending",
-                     "source": "Les Misérables, origin not documented yet",
+                     "source": "Les Misérables, original file, not converted yet",
                      "fictional": False} for row in csv.DictReader(file, delimiter=";")]
     except (OSError, ValueError, KeyError, TypeError, AttributeError, csv.Error):
         log.warning("Recordings ignored, labels are not valid: %s", LESMIS)

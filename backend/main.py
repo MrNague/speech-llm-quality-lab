@@ -82,6 +82,13 @@ def list_metrics(
     return run_records(run_id, "metrics", branch=branch, retrieval_method=retrieval_method)
 
 
+@app.get("/api/runs/{run_id}/report")
+def get_report(run_id: str):
+    """Typed against spoken. Empty (null) until the experiment is complete."""
+    find(results.runs(), "run_id", run_id)
+    return results.report(run_id)
+
+
 @app.get("/api/runs/{run_id}/ratings")
 def list_ratings(
     run_id: str,

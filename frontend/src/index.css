@@ -17,6 +17,7 @@
   --act: #154ef2; --act-top: #5b86ff; --act-edge: #0b2f9e;
   --written: #154ef2; --written-text: #154ac8; --written-bg: #e2edff; --written-edge: #a9c4f5; --written-side: #154ef2;
   --spoken: #b34d00; --spoken-text: #a84600; --spoken-bg: #fff0df; --spoken-edge: #e9bd90; --spoken-side: #b34d00;
+  --written-dark: #0c36ad; --spoken-dark: #7a3300;
   --good: #08734f;
   --border: #b9c8e0; --edge: #b9c8e0; --card-top: transparent;
   --well: #e3eaf5; --well-top: #b9c8e0;
@@ -28,6 +29,7 @@
   --act-edge: #0a2b8f;
   --written: #3b6ff5; --written-text: #8fb5ff; --written-bg: #1d3768; --written-edge: #10244a; --written-side: #8fb5ff;
   --spoken: #c2590c; --spoken-text: #ffa561; --spoken-bg: #492f22; --spoken-edge: #2c1a11; --spoken-side: #ffa561;
+  --written-dark: #2148b8; --spoken-dark: #853a05;
   --good: #5fd3a4;
   --border: #30435e; --edge: #22334c; --card-top: #40577a;
   --well: #0b1524; --well-top: #03070e;
@@ -135,6 +137,24 @@
   .alignment .mark { padding: 5px 0; }
   .kinds { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 
+  /* Written against spoken, in percent. The inset edges keep the length of a bar exact. */
+  .bars { display: grid; grid-template-columns: 100px minmax(0, 1fr) 92px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
+  .bars .track { background: var(--well); border-radius: 3px; }
+  .bars .track + .track { margin-top: 4px; }
+  .bar { display: flex; align-items: center; height: 40px; min-width: 3px; padding-bottom: 6px; border-radius: 3px; font-weight: 700; color: #fff; }
+  .bar span { padding: 0 10px; margin-left: auto; white-space: nowrap; }
+  .bar.short span { margin: 0 0 0 100%; color: var(--ink); }
+  .bar-written { background: var(--written); box-shadow: inset 0 -7px 0 var(--written-dark); }
+  .bar-spoken { background: var(--spoken); box-shadow: inset 0 -7px 0 var(--spoken-dark); }
+  .dark .bar-written { background: color-mix(in srgb, var(--written) 93%, #000); }
+  .dark .bar-spoken { background: color-mix(in srgb, var(--spoken) 93%, #000); }
+  .bars .loss { text-align: right; font: 600 20px/1.2 var(--font-display); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 15px; }
+  .legend span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 8px; border-radius: 3px; background: var(--written); }
+  .legend span + span::before { background: var(--spoken); }
+
+  summary { cursor: pointer; }
+
   /* Audio */
   .audio { display: flex; align-items: center; gap: 18px; min-width: 0; color: var(--mute); font-size: 15px; }
   .audio .icon-button { color: var(--written-text); }
@@ -170,6 +190,8 @@
     .filters input { width: 100%; }
     .filters select { flex: 1; }
     .quote { font-size: 18px; }
+    .bars { grid-template-columns: 62px minmax(0, 1fr) 68px; }
+    .bars .loss { font-size: 16px; }
     .criterion { display: block; }
     .criterion .segmented { margin-top: 8px; }
     .numbers b { font-size: 32px; }

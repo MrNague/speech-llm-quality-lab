@@ -52,7 +52,28 @@ def runs():
         except (OSError, ValueError, KeyError, TypeError):
             log.warning("Run ignored, run.json is not valid: %s", run_id)
     real.sort(key=lambda run: run["started_at"], reverse=True)
-    return read(SAMPLES / "runs.jsonl", True) + real
+    return [{**run, "kind": kind(run["run_id"])} for run in read(SAMPLES / "runs.jsonl", True) + real]
+
+
+def kind(run_id):
+    """What a run contains: transcripts, answers, experiment (typed and spoken), or None: nothing yet."""
+    try:
+        branches = {record["branch"] for record in run_records(run_id, "predictions")}
+    except (OSError, ValueError, KeyError, TypeError):
+        log.warning("Predictions ignored, file is not valid: %s", run_id)
+        return None
+    if not branches:
+        return None
+    if "asr" in branches:
+        return "transcripts"
+    return "experiment" if "asr_transcript" in branches else "answers"
+
+
+def report(run_id):
+    """The comparison that the experiment writes when it is complete, or None."""
+    folder = run_folders().get(run_id)
+    path = folder / "report.json" if folder else None
+    return json.loads(path.read_text(encoding="utf-8-sig")) if path and path.is_file() else None
 
 
 def run_records(run_id, name):

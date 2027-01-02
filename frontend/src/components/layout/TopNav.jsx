@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { Menu, Moon, Sun } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { toggleTheme, useDark } from "../../lib/theme";
@@ -15,7 +15,11 @@ const pages = [
   ["/llm-review", "LLM Review"],
 ];
 
+// These pages still show invented values (T15). The others label their own sample data.
+const invented = ["/data-quality", "/asr-analysis", "/components"];
+
 export function TopNav() {
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const dark = useDark();
 
@@ -35,8 +39,7 @@ export function TopNav() {
         ))}
       </nav>
       <div className="tools">
-        {/* Until the pages read the API (T14, T15), every value is invented. */}
-        <SampleLabel />
+        {invented.includes(pathname) && <SampleLabel />}
         <IconButton label={dark ? "Use light mode" : "Use dark mode"} onClick={toggleTheme}>
           {dark ? <Sun /> : <Moon fill="currentColor" />}
         </IconButton>

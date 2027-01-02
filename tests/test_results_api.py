@@ -149,3 +149,18 @@ def test_audio_outside_its_folder_or_missing_is_refused(storage):
 def test_results_are_read_only_and_local():
     assert client.post("/api/runs", json={}).status_code == 405
     assert client.get("/api/runs", headers={"host": "example.com"}).status_code == 400
+
+
+def test_kind_and_report_of_a_run(storage):
+    assert [r["kind"] for r in get("/api/runs")] == ["experiment", "transcripts"]
+    folder = add_run(storage)
+    url = f"/api/runs/{RUN_ID}"
+    assert get(url)["kind"] is None and get(f"{url}/report") is None
+    write(folder / "predictions.jsonl", {"branch": "exact_text"})
+    assert get(url)["kind"] == "answers"
+    write(folder / "predictions.jsonl", {"branch": "exact_text"}, {"branch": "asr_transcript"})
+    write(folder / "report.json", {"questions": 1})
+    assert get(url)["kind"] == "experiment" and get(f"{url}/report") == {"questions": 1}
+    (folder / "predictions.jsonl").write_text("{", encoding="utf-8")
+    assert get(url)["kind"] is None
+    get("/api/runs/unknown/report", 404)

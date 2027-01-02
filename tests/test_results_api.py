@@ -199,10 +199,14 @@ def test_transcripts_are_compared_with_what_was_said(storage):
     assert get(url, 422)["detail"] == "The files of this run are damaged"
 
 
-def test_les_miserables_show_their_real_text():
+def test_les_miserables_show_their_real_text(storage):
     first = next(r for r in get("/api/recordings") if r["case_id"] == "lesmis_0001")
-    assert first["reference_text"].startswith("Chapitre I La Charybde") and first["review_status"] == "pending"
+    assert first["reference_text"].startswith("Chapitre I La Charybde") and first["review_status"] == "approved"
     assert client.get("/api/recordings/lesmis_0001/audio").status_code == 200
+
+    write(storage / "local" / "lesmis" / "audio_manifest.jsonl", {"case_id": "lesmis_0001", "source": "converted"})
+    found = [r for r in get("/api/recordings") if r["case_id"].startswith("lesmis")]
+    assert len(found) == 20 and [r["source"] for r in found if r["case_id"] == "lesmis_0001"] == ["converted"]
 
 
 def test_damaged_labels_do_not_hide_the_other_recordings(tmp_path, monkeypatch):

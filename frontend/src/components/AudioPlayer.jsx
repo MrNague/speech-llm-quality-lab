@@ -12,8 +12,12 @@ function colors() {
   return { waveColor: style.getPropertyValue("--written"), progressColor: style.getPropertyValue("--spoken") };
 }
 
-/** Play button, waveform of the real file, and time. Use key={audioUrl} when the file can change. */
-export function AudioPlayer({ audioUrl, height = 56 }) {
+/** Play button, waveform of the real file, and time. Another file starts a new player. */
+export function AudioPlayer(props) {
+  return <Player key={props.audioUrl} {...props} />;
+}
+
+function Player({ audioUrl, height = 56 }) {
   const box = useRef(null);
   const player = useRef(null);
   const dark = useDark();
@@ -40,6 +44,12 @@ export function AudioPlayer({ audioUrl, height = 56 }) {
 
   if (!audioUrl || state === "missing") return <p className="label">Recording not available</p>;
   const playing = state === "playing";
+  const move = (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step || state === "loading") return;
+    event.preventDefault();
+    player.current.setTime(Math.min(duration, Math.max(0, now + step)));
+  };
   return (
     <div className="audio">
       <IconButton
@@ -49,7 +59,10 @@ export function AudioPlayer({ audioUrl, height = 56 }) {
       >
         {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
       </IconButton>
-      <div ref={box} className="wave" aria-hidden="true" />
+      <div
+        ref={box} className="wave" role="slider" tabIndex={0} aria-label="Position in the recording" onKeyDown={move}
+        aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(now)} aria-valuetext={time(now)}
+      />
       <span>{time(now)} / {time(duration)}</span>
     </div>
   );

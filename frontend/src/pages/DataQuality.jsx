@@ -52,7 +52,7 @@ export default function DataQuality() {
                   }`}
                 >
                   <td className="py-2"><Checkbox checked={ex.id === selectedId} readOnly tabIndex={-1} aria-hidden="true" /></td>
-                  <td className="font-medium"><button type="button" onClick={() => setSelectedId(ex.id)}>{ex.id}</button></td>
+                  <td className="font-medium"><button type="button" aria-current={ex.id === selectedId || undefined} onClick={() => setSelectedId(ex.id)}>{ex.id}</button></td>
                   <td><Badge variant="info">{ex.category}</Badge></td>
                   <td className="max-w-[220px] truncate text-mute">{ex.reference}</td>
                   <td><Badge variant="warning">{ex.validation}</Badge></td>

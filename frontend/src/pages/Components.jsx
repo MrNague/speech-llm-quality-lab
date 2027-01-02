@@ -7,6 +7,7 @@ import { Button } from "../components/ui/Button";
 import { Card, CardHeader } from "../components/ui/Card";
 import { Mark } from "../components/ui/Mark";
 import { Segmented } from "../components/ui/Segmented";
+import { Tabs } from "../components/ui/Tabs";
 
 export default function Components() {
   const [method, setMethod] = useState("Hybrid");
@@ -51,17 +52,14 @@ export default function Components() {
           </Card>
         </div>
         <Card>
-          <div className="tabs" role="tablist" aria-label="Data">
-            {["Documents", "Questions", "Recordings"].map((name) => (
-              <button key={name} role="tab" aria-selected={name === tab} onClick={() => setTab(name)}>{name}</button>
-            ))}
-          </div>
+          <Tabs label="Data" options={["Documents", "Questions", "Recordings"]} value={tab} onChange={setTab}>
           <div className="filters">
             <input type="search" aria-label="Search" placeholder="Search" />
             <select aria-label="Validation"><option>Validation</option></select>
           </div>
           <PassageRow rank={1} source="Guide CDD · § 1" score="0.96">Janvier à juin inclus : six mois.</PassageRow>
           <PassageRow rank={2} source="Guide CDD · § 2">Janvier à octobre inclus : dix mois.</PassageRow>
+          </Tabs>
           <div className="criterion">
             <h3>Correctness</h3>
             <Segmented label="Correctness" options={[0, 1, 2]} value={score} onChange={setScore} />

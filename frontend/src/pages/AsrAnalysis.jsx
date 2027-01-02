@@ -34,7 +34,7 @@ export default function AsrAnalysis() {
               <p className="label">WER</p>
             </div>
             <div>
-              <p className="text-2xl font-semibold text-mute">—</p>
+              <p className="text-2xl font-semibold text-mute">Not available</p>
               <p className="label">CER</p>
             </div>
           </div>

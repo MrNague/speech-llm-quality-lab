@@ -9,10 +9,10 @@ export default function AsrAnalysis() {
   const [severity, setSeverity] = useState("critical");
 
   return (
-    <div className="p-6 space-y-5">
-      <h1 className="text-xl font-semibold">ASR Analysis</h1>
+    <div className="stack">
+      <h1>ASR Analysis</h1>
 
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader title="Audio & Transcription" subtitle={asrSample.audio} />
           <AudioPlayer audioUrl={`/audio/${asrSample.audio}`} />
@@ -20,7 +20,7 @@ export default function AsrAnalysis() {
 
         <Card>
           <CardHeader title="Model & Run Settings" />
-          <select className="mb-2 w-full rounded-lg border border-slate-200 p-2 text-sm">
+          <select className="mb-2 w-full">
             <option>whisper-large-v3 (local)</option>
           </select>
           <Button className="w-full justify-center">▶ Run ASR</Button>
@@ -30,26 +30,26 @@ export default function AsrAnalysis() {
           <CardHeader title="Metrics" />
           <div className="flex gap-6">
             <div>
-              <p className="text-2xl font-semibold text-indigo-600">{asrSample.wer}%</p>
-              <p className="text-xs text-slate-500">WER</p>
+              <p className="text-2xl font-semibold">{asrSample.wer}%</p>
+              <p className="label">WER</p>
             </div>
             <div>
-              <p className="text-2xl font-semibold text-slate-400">—</p>
-              <p className="text-xs text-slate-500">CER</p>
+              <p className="text-2xl font-semibold text-mute">—</p>
+              <p className="label">CER</p>
             </div>
           </div>
         </Card>
       </div>
 
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader title="Reference Transcript" />
-          <p className="text-sm">{asrSample.reference}</p>
+          <p>{asrSample.reference}</p>
         </Card>
 
         <Card>
           <CardHeader title="ASR Prediction" />
-          <p className="text-sm">{asrSample.prediction}</p>
+          <p>{asrSample.prediction}</p>
         </Card>
 
         <Card>
@@ -62,7 +62,7 @@ export default function AsrAnalysis() {
         <CardHeader title="Reviewer Assessment" />
         <div className="flex gap-4">
           {["no-error", "minor", "major", "critical"].map((v) => (
-            <label key={v} className="flex items-center gap-1.5 text-sm">
+            <label key={v} className="flex items-center gap-1.5">
               <input
                 type="radio"
                 name="severity"

@@ -1,49 +1,49 @@
-import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Menu, Moon, Sun } from "lucide-react";
+import { Home, Database, AudioLines, MessageSquare, Link2, BarChart2, FileText, Settings } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { toggleTheme, useDark } from "../../lib/theme";
-import { IconButton } from "../ui/IconButton";
-import { SampleLabel } from "../ui/SampleLabel";
 
-// Regression, Reports and Configuration are paused: see docs/design/README.md.
-const pages = [
-  ["/", "Overview"],
-  ["/data-quality", "Data Quality"],
-  ["/asr-analysis", "ASR Analysis"],
-  ["/end-to-end", "End-to-End"],
-  ["/llm-review", "LLM Review"],
+const tabs = [
+  { to: "/", label: "Overview", icon: Home, end: true },
+  { to: "/data-quality", label: "Data Quality", icon: Database },
+  { to: "/asr-analysis", label: "ASR Analysis", icon: AudioLines },
+  { to: "/llm-review", label: "LLM Review", icon: MessageSquare },
+  { to: "/end-to-end", label: "End-to-End", icon: Link2 },
+  { to: "/regression", label: "Regression", icon: BarChart2 },
+  { to: "/reports", label: "Reports", icon: FileText },
+  { to: "/configuration", label: "Configuration", icon: Settings },
 ];
 
 export function TopNav() {
-  const [open, setOpen] = useState(false);
-  const dark = useDark();
-
   return (
-    <header className="site-header">
-      <a href="#main" className="button skip">Skip to content</a>
-      <div className="brand">
-        <svg viewBox="0 0 46 46" aria-hidden="true">
-          <rect width="46" height="46" rx="10" fill="#154ef2" />
-          <path d="M11 19v8M17 14v18M23 9v28M29 16v14M35 20v6" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" />
-        </svg>
-        Speech &amp; LLM Quality Lab
+    <header className="bg-[#0f1535] text-white">
+      <div className="flex items-center justify-between px-5 py-3">
+        <div className="flex items-center gap-2 font-semibold">
+          <AudioLines size={20} className="text-indigo-400" />
+          Speech & LLM Quality Lab
+          <span className="ml-2 rounded-full bg-indigo-500/20 px-2 py-0.5 text-xs text-indigo-300">
+            Beta design preview
+          </span>
+        </div>
+        <div className="text-sm text-slate-300">Local workspace ▾</div>
       </div>
-      <nav id="nav" aria-label="Main" className={cn("site-nav", open && "open")}>
-        {pages.map(([to, label]) => (
-          <NavLink key={to} to={to} end onClick={() => setOpen(false)}>{label}</NavLink>
+      <nav className="flex gap-1 px-3 pb-2">
+        {tabs.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              cn(
+                "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm",
+                isActive ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-white/10"
+              )
+            }
+          >
+            <Icon size={15} />
+            {label}
+          </NavLink>
         ))}
       </nav>
-      <div className="tools">
-        {/* Until the pages read the API (T14, T15), every value is invented. */}
-        <SampleLabel />
-        <IconButton label={dark ? "Use light mode" : "Use dark mode"} onClick={toggleTheme}>
-          {dark ? <Sun /> : <Moon fill="currentColor" />}
-        </IconButton>
-        <IconButton label="Menu" className="menu-button" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>
-          <Menu />
-        </IconButton>
-      </div>
     </header>
   );
 }

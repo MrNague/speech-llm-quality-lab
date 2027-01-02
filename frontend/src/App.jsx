@@ -1,38 +1,24 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { TopNav } from "./components/layout/TopNav";
-import { Card } from "./components/ui/Card";
 import DataQuality from "./pages/DataQuality";
 import AsrAnalysis from "./pages/AsrAnalysis";
-import LlmReview from "./pages/LlmReview";
-
-// Every shared component on one page, for developers only: not part of the build.
-const Components = import.meta.env.DEV ? lazy(() => import("./pages/Components")) : null;
-
-function InDevelopment({ title }) {
-  return (
-    <>
-      <div className="page-head"><h1>{title}</h1></div>
-      <Card><p>Page in development</p></Card>
-    </>
-  );
-}
+import LlmReview from "./pages/LlmReview"; 
+import Reports from "./pages/Report";
 
 export default function App() {
   return (
     <BrowserRouter>
       <TopNav />
-      <main id="main" className="page" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={<InDevelopment title="Overview" />} />
-          <Route path="/data-quality" element={<DataQuality />} />
-          <Route path="/asr-analysis" element={<AsrAnalysis />} />
-          <Route path="/end-to-end" element={<InDevelopment title="End-to-End" />} />
-          <Route path="/llm-review" element={<LlmReview />} />
-          {Components && <Route path="/components" element={<Suspense><Components /></Suspense>} />}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
+      <Routes>
+        <Route path="/" element={<div className="p-6"><h1 className="text-xl font-semibold">Overview</h1><p className="text-slate-500">Page in development</p></div>} />
+        <Route path="/data-quality" element={<DataQuality />} />
+        <Route path="/asr-analysis" element={<AsrAnalysis />} />
+        <Route path="/llm-review" element={<LlmReview />} />
+        <Route path="/end-to-end" element={<div className="p-6"><h1 className="text-xl font-semibold">End-to-End</h1><p className="text-slate-500">Page in development</p></div>} />
+        <Route path="/regression" element={<div className="p-6"><h1 className="text-xl font-semibold">Regression</h1><p className="text-slate-500">Page in development</p></div>} />
+        <Route path="/reports" element={<Reports/>} />
+        <Route path="/configuration" element={<div className="p-6"><h1 className="text-xl font-semibold">Configuration</h1><p className="text-slate-500">Page in development</p></div>} />
+      </Routes>
     </BrowserRouter>
   );
 }

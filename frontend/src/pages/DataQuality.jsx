@@ -11,28 +11,27 @@ export default function DataQuality() {
   const selected = examples.find((e) => e.id === selectedId);
 
   return (
-    <div className="stack">
-      <div className="page-head">
+    <div className="p-6">
+      <div className="mb-4 flex items-center justify-between">
         <div>
-          <h1>Data Quality</h1>
-          <p className="label">
+          <h1 className="text-xl font-semibold">Data Quality</h1>
+          <p className="text-sm text-slate-500">
             Review and prepare development examples for speech and LLM evaluation.
           </p>
         </div>
         <Button variant="secondary">Design sample data</Button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid grid-cols-3 gap-5">
+        <Card className="col-span-2">
           <CardHeader
             title={`Development examples (${examples.length})`}
             action={<Button>+ Add example</Button>}
           />
-          <div className="overflow-x-auto">
-          <table>
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-line label">
-                <th className="py-2"><Checkbox aria-label="Select all" /></th>
+              <tr className="border-b border-slate-100 text-xs text-slate-500">
+                <th className="py-2"><Checkbox /></th>
                 <th>ID</th>
                 <th>Category</th>
                 <th>Reference (short preview)</th>
@@ -46,40 +45,37 @@ export default function DataQuality() {
                 <tr
                   key={ex.id}
                   onClick={() => setSelectedId(ex.id)}
-                  aria-selected={ex.id === selectedId}
-                  className={`cursor-pointer border-b border-line hover:bg-page ${
-                    ex.id === selectedId ? "bg-on" : ""
+                  className={`cursor-pointer border-b border-slate-50 hover:bg-slate-50 ${
+                    ex.id === selectedId ? "bg-indigo-50" : ""
                   }`}
                 >
-                  <td className="py-2"><Checkbox checked={ex.id === selectedId} readOnly tabIndex={-1} aria-hidden="true" /></td>
-                  <td className="font-medium"><button type="button" onClick={() => setSelectedId(ex.id)}>{ex.id}</button></td>
+                  <td className="py-2"><Checkbox checked={ex.id === selectedId} readOnly /></td>
+                  <td className="font-medium">{ex.id}</td>
                   <td><Badge variant="info">{ex.category}</Badge></td>
-                  <td className="max-w-[220px] truncate text-mute">{ex.reference}</td>
+                  <td className="max-w-[220px] truncate text-slate-600">{ex.reference}</td>
                   <td><Badge variant="warning">{ex.validation}</Badge></td>
-                  <td className="text-mute">{ex.reviewer}</td>
-                  <td className="text-mute">{ex.refRev}</td>
+                  <td className="text-slate-500">{ex.reviewer}</td>
+                  <td className="text-slate-500">{ex.refRev}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          </div>
         </Card>
 
         <Card>
           <CardHeader title="Example details" subtitle={selected.id} />
           
-          <p className="mb-1 font-medium text-mute">Audio file</p>
-          <AudioPlayer key={`audio-${selected.id}`} audioUrl={`/audio/${selected.audio}`} />
+          <p className="mb-1 text-xs font-medium text-slate-500">Audio file</p>
+          <AudioPlayer audioUrl={`/audio/${selected.audio}`} />
 
-          <p className="mb-1 mt-4 font-medium text-mute">Reference text (French)</p>
+          <p className="mb-1 mt-4 text-xs font-medium text-slate-500">Reference text (French)</p>
           <textarea
-            key={`text-${selected.id}`}
-            aria-label="Reference text (French)"
+            className="w-full rounded-lg border border-slate-200 p-2 text-sm"
             rows={3}
             defaultValue={selected.reference}
           />
 
-          <label className="mt-2 flex items-center gap-2 label">
+          <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
             <Checkbox /> Second listener review completed
           </label>
 

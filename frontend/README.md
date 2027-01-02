@@ -1,39 +1,16 @@
-# Interface
+# React + Vite
 
-React and Vite. It follows `docs/design`: five pages, light and dark, desktop first.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-```powershell
-npm ci
-npm run dev      # http://localhost:5173
-npm run lint
-npm run build
-```
+Currently, two official plugins are available:
 
-Real data and recordings come from the API: `python -m backend` in the root folder (see `backend/README.md`).
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Build a page with the shared parts
+## React Compiler
 
-Open <http://localhost:5173/components> while `npm run dev` runs: it shows every part. The page is not in the build.
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-| Part | Use |
-|---|---|
-| `Card`, `CardHeader` | Every block. `tone="written"` or `tone="spoken"` adds the colored side |
-| `Button`, `IconButton` | `variant="secondary"`, or `as={Link}` for a link. An icon needs a `label` |
-| `Segmented` | One choice among a few: method, severity, score |
-| `Mark`, `DiffText` | A highlighted word, or the whole difference between two texts |
-| `AudioPlayer` | Play button, waveform of the real file and time |
-| `PassageRow` | A retrieved passage with rank, source and score |
-| `Badge`, `Checkbox`, `SampleLabel` | Status, checkbox, and the "Sample data" label |
+## Expanding the ESLint configuration
 
-Layout and text classes are in `src/index.css`: `page-head`, `stack`, `split`, `pair`, `between`, `tabs`, `filters`,
-`facts`, `numbers`, `alignment`, `kinds`, `criterion`, `note`, `label`, `mono`, `quote`.
-
-## Rules
-
-- **Colors only from the variables** at the top of `src/index.css`, also in Tailwind: `text-mute`, `bg-card`. Otherwise dark mode breaks.
-- **Blue is the written question, orange the spoken one.** Never use color alone: marked words are also underlined.
-- A missing value is "Not available", never 0. Invented values keep the "Sample data" label.
-- Everything must work with the keyboard: use real buttons and links.
-
-The Space Grotesk font is in `src/assets/fonts` with its license (SIL Open Font License 1.1).
-Regression, Reports and Configuration are paused and have no address. `pages/Report.jsx` is kept for later.
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.

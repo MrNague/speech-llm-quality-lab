@@ -1,15 +1,20 @@
 import { cn } from "../../lib/cn";
 
-/** tone="written" or tone="spoken" adds the colored side. */
-export function Card({ tone, className, children }) {
-  return <section className={cn("card", tone && `card-${tone}`, className)}>{children}</section>;
+export function Card({ children, className }) {
+  return (
+    <div className={cn("rounded-xl border border-slate-200 bg-white p-5 shadow-sm", className)}>
+      {children}
+    </div>
+  );
 }
 
 export function CardHeader({ title, subtitle, action }) {
   return (
-    <div className="between mb-4">
-      <h2>{title}</h2>
-      {subtitle && <span className="mono">{subtitle}</span>}
+    <div className="mb-4 flex items-start justify-between">
+      <div>
+        <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+        {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+      </div>
       {action}
     </div>
   );

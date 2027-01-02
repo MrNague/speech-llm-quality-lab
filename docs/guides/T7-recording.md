@@ -54,7 +54,8 @@ python -m quality_lab validate --config configs/questions.json
 python -m quality_lab run --config configs/questions.json
 ```
 
-`run` demande le modèle Whisper et `requirements-asr.lock`. Ce réglage ne transcrit que les questions `dev`.
+Une seule fois avant `run` : installer `requirements-asr.lock`, puis télécharger Whisper (environ 480 Mo) avec
+`python scripts/download_asr_model.py --size small`. Compter environ 22 secondes par prise. Ce réglage ne transcrit que les questions `dev`.
 Les questions `test` attendent l'expérience finale.
 
 ## Supprimer une voix

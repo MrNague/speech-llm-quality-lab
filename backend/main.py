@@ -1,24 +1,33 @@
-"""Read-only API for the interface. Start it with: python -m backend"""
+"""API for the interface. It only writes ratings. Start it with: python -m backend"""
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import results
+from backend import ratings, results
 
 Branch = Literal["exact_text", "asr_transcript", "asr"]
 Method = Literal["bm25", "dense", "hybrid"]
 
+INTERFACE = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
 app = FastAPI(title="Speech & LLM Quality Lab API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET"],
+    allow_origins=INTERFACE,
+    allow_methods=["GET", "POST"],
 )
 # Refuse requests that reach this computer under another name.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+
+@app.exception_handler(RequestValidationError)
+def invalid_request(request, error):
+    """Say what is wrong without repeating the value: some values cannot be sent back."""
+    return JSONResponse({"detail": [{k: e[k] for k in ("loc", "msg", "type")} for e in error.errors()]}, 422)
 
 
 def find(records, field, value):
@@ -71,6 +80,33 @@ def list_metrics(
     run_id: str, branch: Branch | None = None, retrieval_method: Method | None = None
 ):
     return run_records(run_id, "metrics", branch=branch, retrieval_method=retrieval_method)
+
+
+@app.get("/api/runs/{run_id}/ratings")
+def list_ratings(
+    run_id: str,
+    reviewer_id: str | None = None,
+    case_id: str | None = None,
+    branch: Branch | None = None,
+    retrieval_method: Method | None = None,
+    history: bool = False,
+):
+    """The current ratings, or with `history` also those that were replaced."""
+    found = run_records(run_id, "ratings", reviewer_id=reviewer_id, case_id=case_id,
+                        branch=branch, retrieval_method=retrieval_method)
+    return found if history else ratings.current(found)
+
+
+@app.post("/api/runs/{run_id}/ratings", status_code=201)
+def add_rating(run_id: str, rating: ratings.NewRating, request: Request):
+    # A web page open in the same browser must not be able to write here.
+    origin = request.headers.get("origin")
+    if origin and origin not in [*INTERFACE, f"http://{request.headers['host']}"]:
+        raise HTTPException(403, "Unknown origin")
+    try:
+        return ratings.save(run_id, rating)
+    except ratings.Refused as refused:
+        raise HTTPException(refused.status, refused.reason) from refused
 
 
 @app.get("/api/cases")

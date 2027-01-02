@@ -24,7 +24,8 @@ def read(path, fictional):
     """Return the records of a .jsonl file, or nothing if it does not exist yet."""
     if not path.is_file():
         return []
-    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    # Not splitlines(): it also cuts at rare characters that are allowed inside a text.
+    lines = path.read_text(encoding="utf-8-sig").split("\n")
     return [{**json.loads(line), "fictional": fictional} for line in lines if line.strip()]
 
 

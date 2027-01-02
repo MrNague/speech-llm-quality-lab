@@ -42,8 +42,3 @@ def get_run_dir(run_id: str) -> Path:
         raise ValueError("Le dossier du run pointe hors du dossier des runs.")
     return target
 
-
-def get_diagnostics_dir() -> Path:
-    diag_dir = get_runtime_root() / "diagnostics"
-    diag_dir.mkdir(exist_ok=True)
-    return diag_dir

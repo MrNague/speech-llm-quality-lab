@@ -35,6 +35,10 @@ def prune(days_old: int = 30) -> dict:
         deleted = []
 
         for run_path in runs_dir.iterdir():
+            try:
+                get_run_dir(run_path.name)
+            except ValueError:
+                continue  # pas un run : autre nom, ou lien hors du dossier
             if run_path.is_dir():
                 # Vérifier l'âge du dossier
                 if (now - run_path.stat().st_mtime) > (days_old * 86400):

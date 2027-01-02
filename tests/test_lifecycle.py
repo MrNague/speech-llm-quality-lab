@@ -1,5 +1,6 @@
 import os
 import subprocess
+import time
 
 import pytest
 
@@ -103,3 +104,13 @@ def test_delete_run_rejects_link_outside_runs(isolated_storage):
     assert result["success"] is False
     assert "hors du dossier" in result["error"]
     assert neighbour_file.exists()
+
+
+def test_prune_only_touches_runs(isolated_storage):
+    old = time.time() - 60 * 86400
+    for name in (RUN_ID, "my notes"):
+        folder = get_runs_dir() / name
+        folder.mkdir()
+        os.utime(folder, (old, old))
+    assert prune(30)["data"] == [RUN_ID]
+    assert (get_runs_dir() / "my notes").is_dir()

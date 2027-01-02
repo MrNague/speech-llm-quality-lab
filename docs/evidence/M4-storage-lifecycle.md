@@ -5,6 +5,6 @@
 | 1. Storage relocation | Automated Test | `tests/test_storage.py` |
 | 2. Validation | Automated Test | `tests/test_validation.py` |
 | 3. Lifecycle | Automated Test | `tests/test_lifecycle.py` |
-| 4. Diagnostic export | Automated Test | `tests/test_diagnostics.py` |
-| 5. Diagnostic import | Automated Test | `tests/test_diagnostics.py` |
+| 4. Diagnostic export | Paused, not in the code (#38) | - |
+| 5. Diagnostic import | Paused, not in the code (#38) | - |
 | 6. Documentation | File Verification | `docs/specifications/diagnostics.md` |

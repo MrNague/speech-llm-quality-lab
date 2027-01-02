@@ -1,5 +1,7 @@
 # Diagnostics Specifications
 
+**Paused.** Nothing on this page is implemented. The first draft of the export and import was removed in #38.
+
 ## Recipient and Purpose
 Diagnostic packages are strictly intended for the project's developers. Their sole purpose is to allow offline debugging of a failed "run" without exposing the user's entire environment.
 

@@ -51,12 +51,12 @@ export default function LlmReview() {
   };
 
   return (
-    <div className="p-6">
+    <div className="stack">
       {/* Header */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="page-head">
         <div>
-          <h1 className="text-xl font-semibold">LLM Review</h1>
-          <p className="text-sm text-slate-500">
+          <h1>LLM Review</h1>
+          <p className="label">
             Evaluate LLM responses for quality and accuracy.
           </p>
         </div>
@@ -64,7 +64,7 @@ export default function LlmReview() {
           <Button variant="secondary" onClick={handlePrevious} disabled={currentIndex === 0}>
             ← Previous
           </Button>
-          <span className="text-sm text-slate-600">
+          <span className="label">
             Case {currentIndex + 1} of {llmCases.length}
           </span>
           <Button variant="secondary" onClick={handleNext} disabled={currentIndex === llmCases.length - 1}>
@@ -73,9 +73,9 @@ export default function LlmReview() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid gap-6 lg:grid-cols-3">
         {/* Main content - 2 columns */}
-        <div className="col-span-2 space-y-5">
+        <div className="lg:col-span-2 stack content-start">
           {/* Chat bubbles */}
           <Card>
             <CardHeader title="Conversation" />
@@ -88,14 +88,14 @@ export default function LlmReview() {
                   <div
                     className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                       msg.role === "user"
-                        ? "bg-slate-100 text-slate-800"
-                        : "bg-indigo-600 text-white"
+                        ? "bg-page"
+                        : "bg-on"
                     }`}
                   >
-                    <p className="text-xs font-medium mb-1 opacity-75">
+                    <p className="font-medium mb-1 opacity-75">
                       {msg.role === "user" ? "User" : "Assistant"}
                     </p>
-                    <p className="text-sm">{msg.content}</p>
+                    <p>{msg.content}</p>
                   </div>
                 </div>
               ))}
@@ -109,8 +109,8 @@ export default function LlmReview() {
               {criteria.map((criterion) => (
                 <div key={criterion.key}>
                   <div className="mb-2">
-                    <p className="text-sm font-medium text-slate-800">{criterion.label}</p>
-                    <p className="text-xs text-slate-500">{criterion.description}</p>
+                    <p className="font-medium">{criterion.label}</p>
+                    <p className="label">{criterion.description}</p>
                   </div>
                   <div className="flex gap-4">
                     {[0, 1, 2].map((value) => (
@@ -120,9 +120,8 @@ export default function LlmReview() {
                           name={`${currentCase.id}-${criterion.key}`}
                           checked={scores[currentIndex][criterion.key] === value}
                           onChange={() => handleScoreChange(criterion.key, value)}
-                          className="h-4 w-4 text-indigo-600"
                         />
-                        <span className="text-sm text-slate-700">
+                        <span>
                           {value} - {scoreLabels[value]}
                         </span>
                       </label>
@@ -137,7 +136,7 @@ export default function LlmReview() {
           <Card>
             <CardHeader title="Reviewer Notes" />
             <textarea
-              className="w-full rounded-lg border border-slate-200 p-3 text-sm"
+              className="w-full"
               rows={4}
               placeholder="Add your comments here..."
               value={notes[currentIndex]}
@@ -150,31 +149,31 @@ export default function LlmReview() {
         </div>
 
         {/* Sidebar - 1 column */}
-        <div className="space-y-5">
+        <div className="stack content-start">
           {/* Source context */}
           <Card>
             <CardHeader title="Source Context" />
-            <p className="text-sm text-slate-700">{currentCase.sourceContext}</p>
+            <p>{currentCase.sourceContext}</p>
           </Card>
 
           {/* Case details */}
           <Card>
             <CardHeader title="Case Details" />
-            <div className="space-y-2 text-sm">
+            <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-500">Model</span>
+                <span className="text-mute">Model</span>
                 <span className="font-medium">{currentCase.caseDetails.model}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Temperature</span>
+                <span className="text-mute">Temperature</span>
                 <span className="font-medium">{currentCase.caseDetails.temperature}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Tokens</span>
+                <span className="text-mute">Tokens</span>
                 <span className="font-medium">{currentCase.caseDetails.tokens}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Latency</span>
+                <span className="text-mute">Latency</span>
                 <span className="font-medium">{currentCase.caseDetails.latency}</span>
               </div>
             </div>

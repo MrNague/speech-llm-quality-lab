@@ -1,57 +1,56 @@
 import { useEffect, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
 import { Play, Pause } from "lucide-react";
+import { IconButton } from "./ui/IconButton";
+import { useDark } from "../lib/theme";
 
-export function AudioPlayer({ audioUrl }) {
-  const containerRef = useRef(null);
-  const wsRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
+const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+// The waveform is a canvas: it needs the color values, not the CSS variables.
+function colors() {
+  const style = getComputedStyle(document.documentElement);
+  return { waveColor: style.getPropertyValue("--written"), progressColor: style.getPropertyValue("--spoken") };
+}
+
+/** Play button, waveform of the real file, and time. Use key={audioUrl} when the file can change. */
+export function AudioPlayer({ audioUrl, height = 56 }) {
+  const box = useRef(null);
+  const player = useRef(null);
+  const dark = useDark();
+  const [state, setState] = useState("loading"); // loading, ready, playing, missing
+  const [now, setNow] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [currentTime, setCurrentTime] = useState(0);
 
   useEffect(() => {
-    if (!containerRef.current || !audioUrl) return;
-
-    const ws = WaveSurfer.create({
-      container: containerRef.current,
-      waveColor: "#c7d2fe",
-      progressColor: "#4f46e5",
-      height: 48,
-      barWidth: 2,
-      barGap: 1,
-      cursorWidth: 0,
+    if (!audioUrl) return;
+    const wave = WaveSurfer.create({
+      container: box.current, url: audioUrl, height, ...colors(),
+      barWidth: 3, barGap: 2, barRadius: 2, cursorWidth: 0, normalize: true,
     });
+    wave.on("ready", (seconds) => { setDuration(seconds); setState("ready"); });
+    wave.on("play", () => setState("playing"));
+    wave.on("pause", () => setState("ready"));
+    wave.on("timeupdate", setNow);
+    wave.on("error", () => setState("missing"));
+    player.current = wave;
+    return () => wave.destroy();
+  }, [audioUrl, height]);
 
-    ws.load(audioUrl);
+  useEffect(() => { player.current?.setOptions(colors()); }, [dark]);
 
-    ws.on("ready", () => setDuration(ws.getDuration()));
-    ws.on("audioprocess", () => setCurrentTime(ws.getCurrentTime()));
-    ws.on("finish", () => setPlaying(false));
-
-    wsRef.current = ws;
-
-    return () => ws.destroy();
-  }, [audioUrl]);
-
-  const togglePlay = () => {
-    wsRef.current?.playPause();
-    setPlaying((p) => !p);
-  };
-
-  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
+  if (!audioUrl || state === "missing") return <p className="label">Recording not available</p>;
+  const playing = state === "playing";
   return (
-    <div className="flex items-center gap-3">
-      <button
-        onClick={togglePlay}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-white"
+    <div className="audio">
+      <IconButton
+        label={playing ? "Pause recording" : "Play recording"}
+        disabled={state === "loading"}
+        onClick={() => player.current.playPause()}
       >
-        {playing ? <Pause size={16} /> : <Play size={16} />}
-      </button>
-      <div ref={containerRef} className="flex-1" />
-      <span className="w-20 text-right text-xs text-slate-500">
-        {fmt(currentTime)} / {fmt(duration)}
-      </span>
+        {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+      </IconButton>
+      <div ref={box} className="wave" aria-hidden="true" />
+      <span>{time(now)} / {time(duration)}</span>
     </div>
   );
 }
